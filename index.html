@@ -2598,27 +2598,48 @@
 
     async function togglePiP() {
       if (!state.currentVod || state.activeEpIndex < 0) {
-        showToast('請先開始播放影片');
+        showToast('請先選擇集數並開始播放');
+        return;
+      }
+      if (dom.video.readyState < 1 || dom.video.videoWidth === 0) {
+        showToast('影片畫面尚未載入完成，請先按播放等畫面出來後再試');
         return;
       }
       try {
+        dom.video.disablePictureInPicture = false;
+
         if (document.pictureInPictureElement) {
           await document.exitPictureInPicture();
           return;
         }
-        if (typeof dom.video.requestPictureInPicture === 'function' && document.pictureInPictureEnabled) {
-          await dom.video.requestPictureInPicture();
-          return;
-        }
-        if (typeof dom.video.webkitSetPresentationMode === 'function') {
+
+        // iOS / Safari 原生 PiP
+        if (
+          typeof dom.video.webkitSupportsPresentationMode === 'function' &&
+          dom.video.webkitSupportsPresentationMode('picture-in-picture')
+        ) {
           const nextMode = dom.video.webkitPresentationMode === 'picture-in-picture' ? 'inline' : 'picture-in-picture';
           dom.video.webkitSetPresentationMode(nextMode);
           showToast(nextMode === 'picture-in-picture' ? '⧉ 已開啟子母畫面' : '已關閉子母畫面');
           return;
         }
-        showToast('此瀏覽器不支援子母畫面 (PiP)');
+
+        // 標準 Chrome / Edge / 桌面瀏覽器 PiP
+        if (typeof dom.video.requestPictureInPicture === 'function' && document.pictureInPictureEnabled) {
+          await dom.video.requestPictureInPicture();
+          return;
+        }
+
+        showToast('此瀏覽器不支援子母畫面 (PiP)，請嘗試改用原生播放器全螢幕後的子母畫面按鈕');
       } catch (err) {
-        showToast(`無法切換子母畫面：${err.message || '請先按播放後再試'}`);
+        const msg = String(err && err.message ? err.message : '');
+        if (/metadata|video track|not loaded/i.test(msg)) {
+          showToast('影片尚未解析出影像軌，請先按播放等畫面出現後再試', 2600);
+        } else if (/not supported|disabled/i.test(msg)) {
+          showToast('此瀏覽器或目前環境不支援網頁呼叫子母畫面', 2600);
+        } else {
+          showToast(`無法切換子母畫面：${msg || '請先按播放後再試'}`, 2600);
+        }
       }
     }
 
