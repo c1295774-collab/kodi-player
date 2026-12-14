@@ -1259,9 +1259,107 @@
         width: 100%;
       }
     }
+  
+    /* 密碼鎖全螢幕遮罩 */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at top, #241012 0%, #141414 55%, #0a0a0a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lock-screen.hidden {
+      display: none;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 380px;
+      background: rgba(31, 31, 31, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      text-align: center;
+    }
+
+    .lock-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: rgba(229, 9, 20, 0.14);
+      border: 1px solid rgba(229, 9, 20, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .lock-card h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .lock-card p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .lock-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lock-input {
+      width: 100%;
+      background: var(--bg-elevated);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 2px;
+      outline: none;
+    }
+
+    .lock-input:focus {
+      border-color: var(--accent);
+    }
+
+    .lock-error {
+      color: #ff6b6b;
+      font-size: 0.82rem;
+      min-height: 1.2em;
+    }
+
   </style>
 </head>
 <body>
+
+  <!-- 密碼鎖登入畫面 -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <div class="lock-icon">🔒</div>
+      <h2>私人動漫播放器</h2>
+      <p>請輸入專屬存取密碼以解鎖使用</p>
+      <form id="lockForm" class="lock-form">
+        <input id="lockPasswordInput" class="lock-input" type="password" placeholder="輸入密碼..." autocomplete="current-password" required />
+        <button id="btnUnlock" type="submit" class="btn btn-primary" style="min-height: 44px; font-size: 0.95rem;">解鎖進入</button>
+        <div id="lockErrorMsg" class="lock-error"></div>
+      </form>
+    </div>
+  </div>
+
 
   <!-- Header -->
   <header class="header">
@@ -1281,6 +1379,7 @@
         <button id="btnOpenSync" class="sync-btn" title="跨裝置同步與備份">
           <span id="syncDot" class="sync-dot"></span>同步
         </button>
+        <button id="btnLockApp" class="sync-btn" title="鎖定並登出">🔒</button>
       </div>
     </div>
   </header>
@@ -1627,7 +1726,8 @@
       TRACKED: 'kodi_player_tracked_v1',
       EP_DESC: 'kodi_player_ep_desc_v1',
       OP_SKIP: 'kodi_player_op_skip_v1',
-      FB_CFG: 'kodi_player_fb_cfg_v1'
+      FB_CFG: 'kodi_player_fb_cfg_v1',
+      AUTH_KEY: 'kodi_player_auth_key_v1'
     };
 
     function readJson(key, fallback) {
@@ -1655,6 +1755,7 @@
       apiId: validApi.id,
       apiBase: validApi.base,
       proxy: localStorage.getItem(KEYS.PROXY) ?? PROXY,
+      authKey: localStorage.getItem(KEYS.AUTH_KEY) || '',
       playbackRate: SPEED_STEPS.includes(savedSpeed) ? savedSpeed : 1.0,
       epDesc: localStorage.getItem(KEYS.EP_DESC) === '1',
       trackedList: readJson(KEYS.TRACKED, [...DEFAULT_TRACKED_DONGHUA]),
@@ -1682,6 +1783,12 @@
 
     const $ = (id) => document.getElementById(id);
     const dom = {
+      lockScreen: $('lockScreen'),
+      lockForm: $('lockForm'),
+      lockPasswordInput: $('lockPasswordInput'),
+      btnUnlock: $('btnUnlock'),
+      lockErrorMsg: $('lockErrorMsg'),
+      btnLockApp: $('btnLockApp'),
       apiSelect: $('apiSelect'),
       proxySelect: $('proxySelect'),
       btnOpenSync: $('btnOpenSync'),
@@ -2085,11 +2192,19 @@
     /* =========================================================================
        API 請求與分類對應
        ========================================================================= */
+    function isWorkerProxy(proxyUrl) {
+      return Boolean(proxyUrl && (proxyUrl === PROXY || proxyUrl.includes('workers.dev')));
+    }
+
     function buildApiUrl(pathWithQuery, customApiBase = null) {
       const base = (customApiBase || state.apiBase).replace(/\/+$/, '');
       const fullUrl = `${base}${pathWithQuery}`;
       if (!state.proxy) return fullUrl;
-      return `${state.proxy}${encodeURIComponent(fullUrl)}`;
+      let proxied = `${state.proxy}${encodeURIComponent(fullUrl)}`;
+      if (isWorkerProxy(state.proxy) && state.authKey) {
+        proxied += `&key=${encodeURIComponent(state.authKey)}`;
+      }
+      return proxied;
     }
 
     async function fetchApiJson(pathWithQuery, customApiBase = null) {
@@ -2099,6 +2214,10 @@
 
       try {
         const res = await fetch(url, { signal: controller.signal });
+        if (res.status === 401) {
+          lockApp('密碼錯誤或已變更，請重新輸入密碼。');
+          throw new Error('存取密碼驗證失敗 (401)');
+        }
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}（代理或 API 伺服器回應異常）`);
         }
@@ -3452,19 +3571,121 @@
       };
     }
 
+    /* =========================================================================
+       密碼鎖與 Worker 密鑰驗證
+       ========================================================================= */
+    let appInitialized = false;
+
+    function getWorkerOrigin() {
+      try {
+        return new URL(PROXY).origin;
+      } catch {
+        return '';
+      }
+    }
+
+    async function verifyWorkerKey(key) {
+      const origin = getWorkerOrigin();
+      if (!origin) return true;
+      const res = await fetch(`${origin}/?auth=1&key=${encodeURIComponent(key)}`);
+      if (res.status === 401) return false;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return true;
+    }
+
+    function lockApp(message = '') {
+      destroyHls();
+      state.authKey = '';
+      localStorage.removeItem(KEYS.AUTH_KEY);
+      dom.lockPasswordInput.value = '';
+      dom.lockErrorMsg.textContent = message;
+      dom.lockScreen.classList.remove('hidden');
+      setTimeout(() => dom.lockPasswordInput.focus(), 100);
+    }
+
+    async function startAppContent() {
+      dom.lockScreen.classList.add('hidden');
+      if (!appInitialized) {
+        appInitialized = true;
+        renderContinueWatching();
+        if (isFirebaseConfigured()) {
+          await syncWithFirebase(true);
+        }
+      }
+      await ensureApiCategories();
+      renderSubCategories();
+      loadTrackedDonghua();
+    }
+
+    function bindLockEvents() {
+      dom.lockForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const key = dom.lockPasswordInput.value.trim();
+        if (!key) return;
+
+        dom.btnUnlock.disabled = true;
+        dom.btnUnlock.textContent = '驗證中...';
+        dom.lockErrorMsg.textContent = '';
+
+        try {
+          const ok = await verifyWorkerKey(key);
+          if (ok) {
+            state.authKey = key;
+            localStorage.setItem(KEYS.AUTH_KEY, key);
+            await startAppContent();
+          } else {
+            dom.lockErrorMsg.textContent = '密碼錯誤，請重新輸入。';
+            dom.lockPasswordInput.select();
+          }
+        } catch (err) {
+          dom.lockErrorMsg.textContent = `驗證連線失敗：${err.message}（請確認 Worker 已更新並部署）`;
+        } finally {
+          dom.btnUnlock.disabled = false;
+          dom.btnUnlock.textContent = '解鎖進入';
+        }
+      };
+
+      dom.btnLockApp.onclick = () => {
+        if (confirm('確定要鎖定並登出嗎？下次開啟需重新輸入密碼。')) {
+          lockApp('已鎖定，請輸入密碼重新進入。');
+        }
+      };
+    }
+
     // 啟動
     (async function init() {
       initSelectors();
       applyPlaybackRate(state.playbackRate, false);
       initGestureControls();
       bindEvents();
-      renderContinueWatching();
-      if (isFirebaseConfigured()) {
-        await syncWithFirebase(true);
+      bindLockEvents();
+
+      if (state.authKey) {
+        dom.lockErrorMsg.style.color = 'var(--text-secondary)';
+        dom.lockErrorMsg.textContent = '正在驗證已儲存的存取密碼...';
+        dom.btnUnlock.disabled = true;
+        try {
+          const ok = await verifyWorkerKey(state.authKey);
+          if (ok) {
+            dom.lockErrorMsg.style.color = '#ff6b6b';
+            dom.lockErrorMsg.textContent = '';
+            dom.btnUnlock.disabled = false;
+            await startAppContent();
+            return;
+          } else {
+            dom.lockErrorMsg.style.color = '#ff6b6b';
+            dom.btnUnlock.disabled = false;
+            lockApp('存取密碼已變更，請重新輸入。');
+            return;
+          }
+        } catch (err) {
+          dom.lockErrorMsg.style.color = '#ff6b6b';
+          dom.btnUnlock.disabled = false;
+          dom.lockErrorMsg.textContent = `無法連線驗證：${err.message}`;
+        }
+      } else {
+        setTimeout(() => dom.lockPasswordInput.focus(), 100);
       }
-      await ensureApiCategories();
-      renderSubCategories();
-      loadTrackedDonghua();
     })();
   </script>
 </body>
