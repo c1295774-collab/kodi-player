@@ -2835,8 +2835,20 @@
         });
       };
 
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const canNativeHls = Boolean(dom.video.canPlayType('application/vnd.apple.mpegurl'));
+
       if (isM3u8) {
-        if (window.Hls && Hls.isSupported()) {
+        if (isIOS && canNativeHls) {
+          // iPhone / iPad 優先使用 Safari 原生 HLS，才能正常支援原生子母畫面 (PiP) 與鎖屏控制
+          dom.video.src = url;
+          dom.video.onloadedmetadata = () => startPlaybackWithSeek(true);
+          dom.video.onerror = () => {
+            destroyHls();
+            tryAutoFallbackSource('瀏覽器原生 HLS 無法播放此 m3u8 串流。');
+          };
+        } else if (window.Hls && Hls.isSupported()) {
           const hls = new Hls({
             enableWorker: true,
             lowLatencyMode: false,
@@ -3047,6 +3059,7 @@
     function initGestureControls() {
       let lastTapTime = 0;
       let lastTapSide = '';
+      let lastTouchEndAt = 0;
       let singleTapTimer = null;
       let longPressTimer = null;
       let isLongPressing = false;
@@ -3094,6 +3107,7 @@
       }, { passive: true });
 
       dom.gestureLayer.addEventListener('touchend', (e) => {
+        lastTouchEndAt = Date.now();
         if (isLongPressing) {
           clearLongPress();
           e.preventDefault();
@@ -3132,10 +3146,10 @@
 
       dom.gestureLayer.addEventListener('touchcancel', clearLongPress);
 
-      // 桌面滑鼠點擊播放/暫停，雙擊全螢幕
+      // 桌面滑鼠點擊播放/暫停，雙擊全螢幕（忽略手機觸控產生的模擬 click，避免暫停後自動續播）
       let clickTimer = null;
       dom.gestureLayer.addEventListener('click', (e) => {
-        if (e.pointerType === 'touch') return;
+        if (e.pointerType === 'touch' || Date.now() - lastTouchEndAt < 700) return;
         if (clickTimer) {
           clearTimeout(clickTimer);
           clickTimer = null;
@@ -3151,7 +3165,8 @@
         }, 220);
       });
 
-      dom.gestureLayer.addEventListener('dblclick', () => {
+      dom.gestureLayer.addEventListener('dblclick', (e) => {
+        if (e.pointerType === 'touch' || Date.now() - lastTouchEndAt < 700) return;
         if (clickTimer) {
           clearTimeout(clickTimer);
           clickTimer = null;
