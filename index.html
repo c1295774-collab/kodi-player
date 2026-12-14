@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>動漫播放器 Kodi 模式 v3</title>
+  <meta name="apple-mobile-web-app-title" content="Kodi 動漫" />
+  <meta name="theme-color" content="#141414" />
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAADF0lEQVR42u3bsVEjQRRF0aGrLXCFQxLKPwwlgSNbciEBKFSCgmbuORnszLv60m7tw+FweNsgangECAAEAAIAAYAAQAAgABAACAAEAAIAAYAAQAAgABAACAAEAAIAAYAAYEGz9Ic9XbzwWx2fBGDsYR89vz1GMY2ee57vXmKYhs93nvl/D2EaPuUQpuFTDmEaPuUQhvFTfl/Tg6R8DYbxU36Pw0Oj/D6Hh0X5vQ4PifL7HR4O5fc8PBTK73t4GJTf+/AQKL//YfyUI/BfIkkbxepxBf40AONnlV34CoSvQD79qV4BFwAXwKc/1SvgAuAC+PSnegVcAFwAn/5Ur4ALgAsAAvD1h+DXIBcAFwAEAAJg27bt5Xr2EATQ/gH8cj0LIfBD2AUQgguAr0UCwDUQAEIQAEIQAEIQAEIQAPeEgABcAyEIQAhCEABCEABCEAB+KAsA10AACEEACEEACEEA+KEsAFwDASAEASAEASAEASAEAXBLCAjANRCCAIQgBAEgBAEgBAHgh7IAcA0EgBAEgBAEgBAEgBAEwKchCADXYOchCIB0CNPr5Suvj8+7/bMJgOTwBUB6+H4DkB+/C0B2+AIgPXwBGL6HIADDFwCGLwAMXwAYfo5/BzB+FwDDFwCGLwAMXwAYvgAwfAFg+Dvnr0GN3wXA8AWA4QsAwxcAhi8ADF8AGP7O+WtQ43cBMHwBYPgCwPAFgOELAMMXAIYvAAx/v/w7gPG7ABi+ADB8AWD4fgP8mOOT8bP2jvwIxgUAAYAAQAB+CJP4AewC4AJ4BAjA1yCCX39cAFyAPdWMT38XAFYNwBVgtZ24ALgArgDFT38XABegUDk+/Ze7ACJghT34CoSvQK4A1R2M8h+e9viX+QokAuNPByAC488HIALjzwcgAuPPByAC488HIALjzwcgAuP/DfO/PLzTxZAMP3YBXAPjz18A18DwBSAEwxeAEAxfAEIwfAHc8lLEYPS5AL56WaJojz0VQPmlcjv/JRIBgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAWNY7VJ4oxECnz74AAAAASUVORK5CYII=" />
+  <link rel="apple-touch-icon" sizes="192x192" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAADF0lEQVR42u3bsVEjQRRF0aGrLXCFQxLKPwwlgSNbciEBKFSCgmbuORnszLv60m7tw+FweNsgangECAAEAAIAAYAAQAAgABAACAAEAAIAAYAAQAAgABAACAAEAAIAAYAAYEGz9Ic9XbzwWx2fBGDsYR89vz1GMY2ee57vXmKYhs93nvl/D2EaPuUQpuFTDmEaPuUQhvFTfl/Tg6R8DYbxU36Pw0Oj/D6Hh0X5vQ4PifL7HR4O5fc8PBTK73t4GJTf+/AQKL//YfyUI/BfIkkbxepxBf40AONnlV34CoSvQD79qV4BFwAXwKc/1SvgAuAC+PSnegVcAFwAn/5Ur4ALgAsAAvD1h+DXIBcAFwAEAAJg27bt5Xr2EATQ/gH8cj0LIfBD2AUQgguAr0UCwDUQAEIQAEIQAEIQAEIQAPeEgABcAyEIQAhCEABCEABCEAB+KAsA10AACEEACEEACEEA+KEsAFwDASAEASAEASAEASAEAXBLCAjANRCCAIQgBAEgBAEgBAHgh7IAcA0EgBAEgBAEgBAEgBAEwKchCADXYOchCIB0CNPr5Suvj8+7/bMJgOTwBUB6+H4DkB+/C0B2+AIgPXwBGL6HIADDFwCGLwAMXwAYfo5/BzB+FwDDFwCGLwAMXwAYvgAwfAFg+Dvnr0GN3wXA8AWA4QsAwxcAhi8ADF8AGP7O+WtQ43cBMHwBYPgCwPAFgOELAMMXAIYvAAx/v/w7gPG7ABi+ADB8AWD4fgP8mOOT8bP2jvwIxgUAAYAAQAB+CJP4AewC4AJ4BAjA1yCCX39cAFyAPdWMT38XAFYNwBVgtZ24ALgArgDFT38XABegUDk+/Ze7ACJghT34CoSvQK4A1R2M8h+e9viX+QokAuNPByAC488HIALjzwcgAuPPByAC488HIALjzwcgAuP/DfO/PLzTxZAMP3YBXAPjz18A18DwBSAEwxeAEAxfAEIwfAHc8lLEYPS5AL56WaJojz0VQPmlcjv/JRIBgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAWNY7VJ4oxECnz74AAAAASUVORK5CYII=" />
+  <title>動漫播放器 Kodi 模式 v4</title>
   <!-- hls.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <!-- OpenCC 繁轉簡 CDN（離線或載入失敗時會自動退回內建對照表） -->
@@ -1342,6 +1347,136 @@
       min-height: 1.2em;
     }
 
+  
+    /* 搜尋框與歷史紀錄下拉選單 */
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 380px;
+      min-width: 220px;
+    }
+
+    .search-wrap .search-form {
+      max-width: none;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .search-history-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #1c1c1c;
+      border: 1px solid #3a3a3a;
+      border-radius: 10px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.82);
+      z-index: 60;
+      overflow: hidden;
+    }
+
+    .search-history-dropdown.hidden {
+      display: none;
+    }
+
+    .sh-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .sh-clear-btn {
+      background: transparent;
+      border: none;
+      color: #ff7b82;
+      font-size: 0.76rem;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .sh-clear-btn:hover {
+      text-decoration: underline;
+    }
+
+    .sh-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 12px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .sh-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      max-width: 100%;
+    }
+
+    .sh-chip:hover {
+      background: var(--bg-hover);
+      border-color: #555;
+    }
+
+    .sh-chip-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 180px;
+    }
+
+    .sh-chip-del {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    .sh-chip-del:hover {
+      color: #ff6b6b;
+    }
+
+    /* 多站聚合搜尋來源標籤 */
+    .source-tag {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--info);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+      align-self: flex-start;
+    }
+
+    .quick-btn.pip-active {
+      border-color: rgba(70, 211, 105, 0.6);
+      color: var(--success);
+    }
+
+    @media (max-width: 640px) {
+      .search-wrap {
+        max-width: 100%;
+        width: 100%;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1365,7 +1500,7 @@
   <header class="header">
     <div class="header-inner">
       <div class="brand" id="brandLogo">
-        KODI <span>動漫影視 v3</span>
+        KODI <span>動漫影視 v4</span>
       </div>
       <div class="header-controls">
         <div class="ctrl-group">
@@ -1436,6 +1571,7 @@
           <button id="btnSkipOp" class="quick-btn op-btn" title="跳過片頭 +90 秒 (S)">⏭ 跳片頭</button>
           <button id="btnSpeed" class="quick-btn" title="切換播放速度 ([ / ])">⚡ 1.0x</button>
           <button id="btnRestartEp" class="quick-btn" title="從 00:00 重新播放 (0)">⏮ 從頭</button>
+          <button id="btnPiP" class="quick-btn" title="子母畫面 (I)">⧉ 子母畫面</button>
           <button id="btnFullscreen" class="quick-btn" title="全螢幕 (F)">⛶ 全螢幕</button>
           <button id="btnToggleShortcuts" class="quick-btn desktop-only" title="顯示/隱藏鍵盤快捷鍵說明">⌨ 快捷鍵</button>
         </div>
@@ -1449,7 +1585,8 @@
           <div class="shortcut-item"><span class="kbd">←</span> / <span class="kbd">→</span> 倒轉 / 快轉 10 秒</div>
           <div class="shortcut-item"><span class="kbd">S</span> 跳過片頭 (+90 秒)</div>
           <div class="shortcut-item"><span class="kbd">↑</span> / <span class="kbd">↓</span> 音量 ±10%</div>
-          <div class="shortcut-item"><span class="kbd">F</span> 全螢幕 / <span class="kbd">M</span> 靜音</div>
+          <div class="shortcut-item"><span class="kbd">F</span> 全螢幕 / <span class="kbd">I</span> 子母畫面</div>
+          <div class="shortcut-item"><span class="kbd">M</span> 靜音切換</div>
           <div class="shortcut-item"><span class="kbd">N</span> / <span class="kbd">P</span> 下一集 / 上一集</div>
           <div class="shortcut-item"><span class="kbd">[</span> / <span class="kbd">]</span> 減速 / 加速</div>
           <div class="shortcut-item"><span class="kbd">0</span> 從頭播放本集</div>
@@ -1531,10 +1668,19 @@
         <button class="tab-btn" data-tab="movie">電影專區</button>
         <button class="tab-btn" data-tab="tv">電視劇專區</button>
       </div>
-      <form id="searchForm" class="search-form">
-        <input id="searchInput" class="search-input" type="search" placeholder="搜尋片名（自動繁轉簡）..." />
-        <button type="submit" class="btn btn-primary">搜尋</button>
-      </form>
+      <div class="search-wrap" id="searchWrap">
+        <form id="searchForm" class="search-form">
+          <input id="searchInput" class="search-input" type="search" autocomplete="off" placeholder="多站聚合搜尋片名（自動繁轉簡）..." />
+          <button type="submit" class="btn btn-primary">搜尋</button>
+        </form>
+        <div id="searchHistoryDropdown" class="search-history-dropdown hidden">
+          <div class="sh-header">
+            <span>🕒 最近搜尋</span>
+            <button type="button" id="btnClearSearchHistory" class="sh-clear-btn">清除全部</button>
+          </div>
+          <div id="searchHistoryList" class="sh-list"></div>
+        </div>
+      </div>
     </section>
 
     <!-- 子分類列 -->
@@ -1727,7 +1873,8 @@
       EP_DESC: 'kodi_player_ep_desc_v1',
       OP_SKIP: 'kodi_player_op_skip_v1',
       FB_CFG: 'kodi_player_fb_cfg_v1',
-      AUTH_KEY: 'kodi_player_auth_key_v1'
+      AUTH_KEY: 'kodi_player_auth_key_v1',
+      SEARCH_HISTORY: 'kodi_player_search_history_v1'
     };
 
     function readJson(key, fallback) {
@@ -1778,7 +1925,12 @@
       lastRetryFn: null,
       lastProgressSaveAt: 0,
       toastTimer: null,
-      cloudPushTimer: null
+      cloudPushTimer: null,
+      failedSourcesForEp: new Set(),
+      searchHistory: readJson(KEYS.SEARCH_HISTORY, []),
+      aggSearchResults: [],
+      aggSiteStats: [],
+      aggFilterSiteId: 'all'
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1812,6 +1964,7 @@
       btnSkipOp: $('btnSkipOp'),
       btnSpeed: $('btnSpeed'),
       btnRestartEp: $('btnRestartEp'),
+      btnPiP: $('btnPiP'),
       btnFullscreen: $('btnFullscreen'),
       btnToggleShortcuts: $('btnToggleShortcuts'),
       shortcutPanel: $('shortcutPanel'),
@@ -1837,8 +1990,12 @@
       episodeGrid: $('episodeGrid'),
       continueWatchingSection: $('continueWatchingSection'),
       continueWatchingRail: $('continueWatchingRail'),
+      searchWrap: $('searchWrap'),
       searchForm: $('searchForm'),
       searchInput: $('searchInput'),
+      searchHistoryDropdown: $('searchHistoryDropdown'),
+      searchHistoryList: $('searchHistoryList'),
+      btnClearSearchHistory: $('btnClearSearchHistory'),
       subCategories: $('subCategories'),
       sectionTitle: $('sectionTitle'),
       sectionCount: $('sectionCount'),
@@ -1862,6 +2019,32 @@
       importFileInput: $('importFileInput'),
       btnResetTracked: $('btnResetTracked')
     };
+
+    const APP_ICON_DATA_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAADF0lEQVR42u3bsVEjQRRF0aGrLXCFQxLKPwwlgSNbciEBKFSCgmbuORnszLv60m7tw+FweNsgangECAAEAAIAAYAAQAAgABAACAAEAAIAAYAAQAAgABAACAAEAAIAAYAAYEGz9Ic9XbzwWx2fBGDsYR89vz1GMY2ee57vXmKYhs93nvl/D2EaPuUQpuFTDmEaPuUQhvFTfl/Tg6R8DYbxU36Pw0Oj/D6Hh0X5vQ4PifL7HR4O5fc8PBTK73t4GJTf+/AQKL//YfyUI/BfIkkbxepxBf40AONnlV34CoSvQD79qV4BFwAXwKc/1SvgAuAC+PSnegVcAFwAn/5Ur4ALgAsAAvD1h+DXIBcAFwAEAAJg27bt5Xr2EATQ/gH8cj0LIfBD2AUQgguAr0UCwDUQAEIQAEIQAEIQAEIQAPeEgABcAyEIQAhCEABCEABCEAB+KAsA10AACEEACEEACEEA+KEsAFwDASAEASAEASAEASAEAXBLCAjANRCCAIQgBAEgBAEgBAHgh7IAcA0EgBAEgBAEgBAEgBAEwKchCADXYOchCIB0CNPr5Suvj8+7/bMJgOTwBUB6+H4DkB+/C0B2+AIgPXwBGL6HIADDFwCGLwAMXwAYfo5/BzB+FwDDFwCGLwAMXwAYvgAwfAFg+Dvnr0GN3wXA8AWA4QsAwxcAhi8ADF8AGP7O+WtQ43cBMHwBYPgCwPAFgOELAMMXAIYvAAx/v/w7gPG7ABi+ADB8AWD4fgP8mOOT8bP2jvwIxgUAAYAAQAB+CJP4AewC4AJ4BAjA1yCCX39cAFyAPdWMT38XAFYNwBVgtZ24ALgArgDFT38XABegUDk+/Ze7ACJghT34CoSvQK4A1R2M8h+e9viX+QokAuNPByAC488HIALjzwcgAuPPByAC488HIALjzwcgAuP/DfO/PLzTxZAMP3YBXAPjz18A18DwBSAEwxeAEAxfAEIwfAHc8lLEYPS5AL56WaJojz0VQPmlcjv/JRIBgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAWNY7VJ4oxECnz74AAAAASUVORK5CYII=';
+
+    function initPwaManifest() {
+      try {
+        const manifest = {
+          name: '動漫播放器 Kodi 模式',
+          short_name: 'Kodi 動漫',
+          description: '深色 Netflix 風格動漫與影視原生播放器',
+          start_url: location.href,
+          display: 'standalone',
+          background_color: '#141414',
+          theme_color: '#141414',
+          icons: [
+            { src: APP_ICON_DATA_URI, sizes: '192x192', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {
+        console.warn('PWA Manifest 初始化略過:', e);
+      }
+    }
 
     const FALLBACK_POSTER = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">
@@ -1960,7 +2143,7 @@
       history[key] = {
         ...prev,
         vodId: vod.vod_id,
-        apiId: state.apiId,
+        apiId: vod._apiId || state.apiId,
         vodName: vod.vod_name,
         vodPic: vod.vod_pic || prev.vodPic || '',
         sourceIndex,
@@ -2094,7 +2277,8 @@
         trackedList: state.trackedList,
         opSkipMap: state.opSkipMap,
         epDesc: state.epDesc,
-        playbackRate: state.playbackRate
+        playbackRate: state.playbackRate,
+        searchHistory: state.searchHistory
       };
     }
 
@@ -2133,6 +2317,21 @@
       if (remote.opSkipMap && typeof remote.opSkipMap === 'object') {
         state.opSkipMap = { ...remote.opSkipMap, ...state.opSkipMap };
         writeJson(KEYS.OP_SKIP, state.opSkipMap);
+      }
+
+      // 合併搜尋歷史
+      if (Array.isArray(remote.searchHistory)) {
+        const merged = [];
+        const seen = new Set();
+        [...state.searchHistory, ...remote.searchHistory].forEach(kw => {
+          const t = String(kw || '').trim();
+          if (t && !seen.has(t)) {
+            seen.add(t);
+            merged.push(t);
+          }
+        });
+        state.searchHistory = merged.slice(0, 12);
+        writeJson(KEYS.SEARCH_HISTORY, state.searchHistory);
       }
     }
 
@@ -2397,6 +2596,126 @@
       }
     }
 
+    async function togglePiP() {
+      if (!state.currentVod || state.activeEpIndex < 0) {
+        showToast('請先開始播放影片');
+        return;
+      }
+      try {
+        if (document.pictureInPictureElement) {
+          await document.exitPictureInPicture();
+          return;
+        }
+        if (typeof dom.video.requestPictureInPicture === 'function' && document.pictureInPictureEnabled) {
+          await dom.video.requestPictureInPicture();
+          return;
+        }
+        if (typeof dom.video.webkitSetPresentationMode === 'function') {
+          const nextMode = dom.video.webkitPresentationMode === 'picture-in-picture' ? 'inline' : 'picture-in-picture';
+          dom.video.webkitSetPresentationMode(nextMode);
+          showToast(nextMode === 'picture-in-picture' ? '⧉ 已開啟子母畫面' : '已關閉子母畫面');
+          return;
+        }
+        showToast('此瀏覽器不支援子母畫面 (PiP)');
+      } catch (err) {
+        showToast(`無法切換子母畫面：${err.message || '請先按播放後再試'}`);
+      }
+    }
+
+    function updateMediaSession(vod, epName, sourceName) {
+      if (!('mediaSession' in navigator) || !vod) return;
+      try {
+        const artwork = [];
+        if (vod.vod_pic) {
+          artwork.push({ src: vod.vod_pic, sizes: '512x512', type: 'image/jpeg' });
+        }
+        artwork.push({ src: APP_ICON_DATA_URI, sizes: '192x192', type: 'image/png' });
+
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: epName ? `${vod.vod_name} · ${epName}` : (vod.vod_name || 'Kodi 動漫播放器'),
+          artist: sourceName || vod._apiName || 'Kodi 動漫播放器',
+          album: vod.type_name || '動漫影視',
+          artwork
+        });
+
+        const safeSetHandler = (action, handler) => {
+          try { navigator.mediaSession.setActionHandler(action, handler); } catch {}
+        };
+
+        safeSetHandler('play', () => { dom.video.play().catch(() => {}); });
+        safeSetHandler('pause', () => { dom.video.pause(); });
+        safeSetHandler('seekbackward', (details) => seekRelative(-(details?.seekOffset || 10)));
+        safeSetHandler('seekforward', (details) => seekRelative(details?.seekOffset || 10));
+        safeSetHandler('seekto', (details) => {
+          if (details && typeof details.seekTime === 'number' && isFinite(details.seekTime)) {
+            dom.video.currentTime = details.seekTime;
+            saveCurrentPlaybackTime(true, details.seekTime);
+          }
+        });
+
+        const src = state.sources[state.activeSourceIndex];
+        safeSetHandler('previoustrack', state.activeEpIndex > 0 ? () => {
+          playEpisode(state.activeSourceIndex, state.activeEpIndex - 1);
+        } : null);
+        safeSetHandler('nexttrack', (src && state.activeEpIndex < src.episodes.length - 1) ? () => {
+          playEpisode(state.activeSourceIndex, state.activeEpIndex + 1);
+        } : null);
+      } catch (e) {
+        console.warn('MediaSession 更新略過:', e);
+      }
+    }
+
+    function updateMediaSessionPosition() {
+      if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setPositionState !== 'function') return;
+      const dur = dom.video.duration;
+      const pos = dom.video.currentTime;
+      if (isFinite(dur) && dur > 0 && isFinite(pos) && pos >= 0 && pos <= dur) {
+        try {
+          navigator.mediaSession.setPositionState({
+            duration: dur,
+            playbackRate: dom.video.playbackRate || 1,
+            position: pos
+          });
+        } catch {}
+      }
+    }
+
+    function isPlayableStreamUrl(url) {
+      return /\.(m3u8|mp4|webm|ogg)(\?|$)/i.test(url || '');
+    }
+
+    function tryAutoFallbackSource(failReason) {
+      state.failedSourcesForEp.add(state.activeSourceIndex);
+      const currentName = (state.sources[state.activeSourceIndex] || {}).name || `線路 ${state.activeSourceIndex + 1}`;
+
+      // 尋找下一條尚未失敗且為可播放串流的線路
+      let nextIdx = -1;
+      for (let i = 0; i < state.sources.length; i++) {
+        if (state.failedSourcesForEp.has(i)) continue;
+        const cand = state.sources[i];
+        const targetEp = Math.min(Math.max(0, state.activeEpIndex), cand.episodes.length - 1);
+        if (cand.episodes[targetEp] && isPlayableStreamUrl(cand.episodes[targetEp].url)) {
+          nextIdx = i;
+          break;
+        }
+      }
+
+      if (nextIdx !== -1) {
+        const nextSrc = state.sources[nextIdx];
+        const targetEp = Math.min(Math.max(0, state.activeEpIndex), nextSrc.episodes.length - 1);
+        showToast(`⚠「${currentName}」失效，自動切換至「${nextSrc.name}」...`, 2800);
+        playEpisode(nextIdx, targetEp, { isAutoFallback: true });
+        return true;
+      }
+
+      // 所有線路都已嘗試失敗，顯示最終錯誤
+      const prefix = state.sources.length > 1
+        ? `已自動嘗試所有可用線路（共 ${state.sources.length} 條）皆無法播放。最後錯誤：`
+        : '';
+      showPlayerOverlay('error', `${prefix}${failReason}`);
+      return false;
+    }
+
     function toggleFullscreen() {
       if (typeof dom.video.webkitEnterFullscreen === 'function' && !document.fullscreenElement) {
         try {
@@ -2415,7 +2734,10 @@
     }
 
     function playEpisode(sourceIndex, epIndex, options = {}) {
-      const { fromStart = false, ignoreAutoSkip = false } = options;
+      const { fromStart = false, ignoreAutoSkip = false, isAutoFallback = false } = options;
+      if (!isAutoFallback) {
+        state.failedSourcesForEp.clear();
+      }
       const source = state.sources[sourceIndex];
       if (!source || !source.episodes[epIndex]) {
         showPlayerOverlay('error', '找不到對應的集數網址，請嘗試切換其他線路或資源站。');
@@ -2466,9 +2788,8 @@
       const isDirectVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(url);
 
       if (!isM3u8 && !isDirectVideo) {
-        showPlayerOverlay(
-          'error',
-          `此線路「${source.name}」提供的是非 m3u8 串流連結（可能是網頁播放器）。為防止彈窗與廣告腳本，播放器已拒絕載入。請點擊「換一條線路」或「換站搜尋此片」。`
+        tryAutoFallbackSource(
+          `線路「${source.name}」為非 m3u8 串流連結（可能是網頁播放器，已拒絕載入）。請點擊「換站搜尋此片」。`
         );
         return;
       }
@@ -2482,6 +2803,7 @@
           }
         }
         showPlayerOverlay('none');
+        updateMediaSession(state.currentVod, ep.name, source.name);
         if (startReason === 'resume') {
           showToast(`▶ 已從 ${formatTime(startSec)} 續播`, 2600);
         } else if (startReason === 'opskip') {
@@ -2520,13 +2842,14 @@
               reason = `影片解碼失敗（${data.details}），串流格式可能受損或瀏覽器不支援。`;
             }
             destroyHls();
-            showPlayerOverlay('error', reason);
+            tryAutoFallbackSource(reason);
           });
         } else if (dom.video.canPlayType('application/vnd.apple.mpegurl')) {
           dom.video.src = url;
           dom.video.onloadedmetadata = () => startPlaybackWithSeek(true);
           dom.video.onerror = () => {
-            showPlayerOverlay('error', '瀏覽器原生 HLS 無法播放此 m3u8 串流，請嘗試重試、換線路或換站搜尋。');
+            destroyHls();
+            tryAutoFallbackSource('瀏覽器原生 HLS 無法播放此 m3u8 串流。');
           };
         } else {
           showPlayerOverlay('error', '您的瀏覽器不支援 HLS (m3u8) 播放。');
@@ -2535,7 +2858,8 @@
         dom.video.src = url;
         dom.video.onloadedmetadata = () => startPlaybackWithSeek(true);
         dom.video.onerror = () => {
-          showPlayerOverlay('error', '無法載入此影片檔案，請檢查網路或換線路。');
+          destroyHls();
+          tryAutoFallbackSource('無法載入此影片檔案。');
         };
       }
     }
@@ -2953,6 +3277,7 @@
           ${remarks ? `<div class="badge-bottom">${escapeHtml(remarks)}</div>` : ''}
         </div>
         <div class="card-body">
+          ${vod._apiName ? `<span class="source-tag">${escapeHtml(vod._apiName)}</span>` : ''}
           <div class="card-title">${escapeHtml(vod.vod_name)}</div>
           <div class="card-meta">
             <span>${year || '年份未知'}</span>
@@ -3179,48 +3504,243 @@
       }
     }
 
-    async function loadSearchPage(keyword, page = 1, append = false) {
+    /* =========================================================================
+       搜尋歷史紀錄管理
+       ========================================================================= */
+    function addSearchHistory(keyword) {
+      const kw = String(keyword || '').trim();
+      if (!kw) return;
+      state.searchHistory = [kw, ...state.searchHistory.filter(item => item !== kw)].slice(0, 12);
+      writeJson(KEYS.SEARCH_HISTORY, state.searchHistory);
+      scheduleCloudPush();
+      renderSearchHistory();
+    }
+
+    function removeSearchHistory(keyword) {
+      state.searchHistory = state.searchHistory.filter(item => item !== keyword);
+      writeJson(KEYS.SEARCH_HISTORY, state.searchHistory);
+      scheduleCloudPush();
+      renderSearchHistory();
+    }
+
+    function clearSearchHistory() {
+      state.searchHistory = [];
+      writeJson(KEYS.SEARCH_HISTORY, []);
+      scheduleCloudPush();
+      dom.searchHistoryDropdown.classList.add('hidden');
+    }
+
+    function renderSearchHistory() {
+      dom.searchHistoryList.innerHTML = '';
+      if (!state.searchHistory.length) {
+        dom.searchHistoryDropdown.classList.add('hidden');
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      state.searchHistory.forEach(kw => {
+        const chip = document.createElement('div');
+        chip.className = 'sh-chip';
+        chip.innerHTML = `<span class="sh-chip-text">${escapeHtml(kw)}</span><button type="button" class="sh-chip-del" title="刪除">&times;</button>`;
+        chip.querySelector('.sh-chip-text').onclick = () => {
+          dom.searchInput.value = kw;
+          dom.searchHistoryDropdown.classList.add('hidden');
+          triggerSearch(kw);
+        };
+        chip.querySelector('.sh-chip-del').onclick = (e) => {
+          e.stopPropagation();
+          removeSearchHistory(kw);
+        };
+        frag.appendChild(chip);
+      });
+      dom.searchHistoryList.appendChild(frag);
+    }
+
+    function triggerSearch(keyword) {
+      const kw = String(keyword || '').trim();
+      if (!kw) return;
+      dom.searchInput.blur();
+      dom.searchHistoryDropdown.classList.add('hidden');
+      addSearchHistory(kw);
+      state.activeTab = 'search';
+      state.searchKeyword = kw;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      loadAggregatedSearch(kw);
+    }
+
+    /* =========================================================================
+       多站聚合搜尋（同步查詢所有資源站並標示來源與測速）
+       ========================================================================= */
+    function renderAggSearchFilterChips() {
+      dom.subCategories.innerHTML = '';
+      if (state.activeTab !== 'search') return;
+
+      const totalCount = state.aggSearchResults.length;
+      const allBtn = document.createElement('button');
+      allBtn.className = 'cat-chip' + (state.aggFilterSiteId === 'all' ? ' active' : '');
+      allBtn.textContent = `全部來源 (${totalCount})`;
+      allBtn.onclick = () => {
+        state.aggFilterSiteId = 'all';
+        renderAggSearchFilterChips();
+        applyAggSearchFilter();
+      };
+      dom.subCategories.appendChild(allBtn);
+
+      state.aggSiteStats.forEach(stat => {
+        const btn = document.createElement('button');
+        btn.className = 'cat-chip' + (state.aggFilterSiteId === stat.id ? ' active' : '');
+        const shortName = stat.name.replace(/\s*\(.*?\)\s*/g, '');
+        if (stat.ok) {
+          btn.textContent = `${shortName} (${stat.count}) · ${stat.ms}ms`;
+        } else {
+          btn.textContent = `${shortName} (無回應)`;
+          btn.style.opacity = '0.5';
+        }
+        btn.onclick = () => {
+          state.aggFilterSiteId = stat.id;
+          renderAggSearchFilterChips();
+          applyAggSearchFilter();
+        };
+        dom.subCategories.appendChild(btn);
+      });
+    }
+
+    function applyAggSearchFilter() {
+      const filtered = state.aggFilterSiteId === 'all'
+        ? state.aggSearchResults
+        : state.aggSearchResults.filter(v => v._apiId === state.aggFilterSiteId);
+
+      state.items = filtered;
+      renderCards(filtered, false, false);
+
+      const stat = state.aggSiteStats.find(s => s.id === state.aggFilterSiteId);
+      if (stat && stat.page < stat.pageCount) {
+        dom.loadMoreWrap.classList.remove('hidden');
+        dom.btnLoadMore.disabled = false;
+        dom.btnLoadMore.textContent = `載入更多 (${stat.name.replace(/\s*\(.*?\)\s*/g, '')})`;
+        dom.btnLoadMore.onclick = () => loadMoreSingleSiteSearch(stat);
+      } else {
+        dom.loadMoreWrap.classList.add('hidden');
+      }
+    }
+
+    async function loadMoreSingleSiteSearch(stat) {
+      const simplified = toSimplified(state.searchKeyword.trim());
+      if (!simplified) return;
+      dom.btnLoadMore.disabled = true;
+      dom.btnLoadMore.textContent = '載入中...';
+      try {
+        const nextPage = stat.page + 1;
+        const data = await fetchApiJson(`/api.php/provide/vod/?ac=detail&wd=${encodeURIComponent(simplified)}&pg=${nextPage}`, stat.base);
+        const list = (Array.isArray(data.list) ? data.list : []).map(v => ({
+          ...v,
+          _apiId: stat.id,
+          _apiName: stat.name.replace(/\s*\(.*?\)\s*/g, ''),
+          _apiBase: stat.base
+        }));
+        stat.page = Number(data.page || nextPage);
+        stat.pageCount = Number(data.pagecount || stat.pageCount);
+        stat.count += list.length;
+        state.aggSearchResults = state.aggSearchResults.concat(list);
+        state.items = state.items.concat(list);
+        renderAggSearchFilterChips();
+        renderCards(list, true, false);
+        dom.loadMoreWrap.classList.toggle('hidden', stat.page >= stat.pageCount);
+        dom.btnLoadMore.disabled = false;
+        dom.btnLoadMore.textContent = `載入更多 (${stat.name.replace(/\s*\(.*?\)\s*/g, '')})`;
+      } catch (err) {
+        showToast(`載入更多失敗：${err.message}`);
+        dom.btnLoadMore.disabled = false;
+        dom.btnLoadMore.textContent = '載入更多';
+      }
+    }
+
+    async function loadAggregatedSearch(keyword) {
       const simplified = toSimplified(keyword.trim());
       if (!simplified) return;
 
-      if (!append) {
-        dom.posterGrid.innerHTML = '';
-        dom.loadMoreWrap.classList.add('hidden');
-        dom.subCategories.innerHTML = '';
-        setListState({ loading: true, loadingText: `正在搜尋「${keyword}」（簡體：${simplified}）...` });
-      } else {
-        dom.btnLoadMore.disabled = true;
-        dom.btnLoadMore.textContent = '載入中...';
-      }
+      dom.posterGrid.innerHTML = '';
+      dom.loadMoreWrap.classList.add('hidden');
+      dom.subCategories.innerHTML = '';
+      state.aggSearchResults = [];
+      state.aggSiteStats = [];
+      state.aggFilterSiteId = 'all';
 
-      const curSourceName = (API_SOURCES.find(s => s.id === state.apiId) || {}).name || '';
-      dom.sectionTitle.textContent = `[${curSourceName}] 搜尋：「${keyword}」${keyword !== simplified ? `（簡體：${simplified}）` : ''}`;
+      dom.sectionTitle.textContent = `多站聚合搜尋：「${keyword}」${keyword !== simplified ? `（簡體：${simplified}）` : ''}`;
+      dom.sectionCount.textContent = `正在同時查詢 ${API_SOURCES.length} 個片源...`;
+      setListState({ loading: true, loadingText: `正在同步搜尋 ${API_SOURCES.length} 個資源站...` });
 
-      try {
-        const data = await fetchApiJson(`/api.php/provide/vod/?ac=detail&wd=${encodeURIComponent(simplified)}&pg=${page}`);
-        const list = Array.isArray(data.list) ? data.list : [];
-        state.page = Number(data.page || page);
-        state.pageCount = Number(data.pagecount || 1);
-        state.items = append ? state.items.concat(list) : list;
+      let doneCount = 0;
+      const tasks = API_SOURCES.map(async (src) => {
+        const t0 = performance.now();
+        const shortName = src.name.replace(/\s*\(.*?\)\s*/g, '');
+        try {
+          const data = await fetchApiJson(`/api.php/provide/vod/?ac=detail&wd=${encodeURIComponent(simplified)}&pg=1`, src.base);
+          const ms = Math.round(performance.now() - t0);
+          const list = (Array.isArray(data.list) ? data.list : []).map(v => ({
+            ...v,
+            _apiId: src.id,
+            _apiName: shortName,
+            _apiBase: src.base
+          }));
+          return {
+            id: src.id,
+            name: src.name,
+            base: src.base,
+            ok: true,
+            ms,
+            count: list.length,
+            page: Number(data.page || 1),
+            pageCount: Number(data.pagecount || 1),
+            list
+          };
+        } catch {
+          return {
+            id: src.id,
+            name: src.name,
+            base: src.base,
+            ok: false,
+            ms: 99999,
+            count: 0,
+            page: 1,
+            pageCount: 1,
+            list: []
+          };
+        } finally {
+          doneCount++;
+          dom.sectionCount.textContent = `已回應 ${doneCount}/${API_SOURCES.length} 站`;
+        }
+      });
 
-        setListState({ loading: false });
-        dom.sectionCount.textContent = `共 ${data.total || state.items.length} 筆結果`;
-        renderCards(list, append, false);
+      const results = await Promise.all(tasks);
+      // 依回應速度排序（有結果且快的站排前面）
+      results.sort((a, b) => {
+        if (a.count > 0 && b.count === 0) return -1;
+        if (a.count === 0 && b.count > 0) return 1;
+        return a.ms - b.ms;
+      });
 
-        const hasMore = state.page < state.pageCount;
-        dom.loadMoreWrap.classList.toggle('hidden', !hasMore);
-        dom.btnLoadMore.disabled = false;
-        dom.btnLoadMore.textContent = '載入更多';
-        dom.btnLoadMore.onclick = () => loadSearchPage(keyword, state.page + 1, true);
-      } catch (err) {
+      state.aggSiteStats = results;
+      state.aggSearchResults = results.flatMap(r => r.list);
+
+      setListState({ loading: false });
+
+      const okSites = results.filter(r => r.ok).length;
+      if (okSites === 0) {
         setListState({
-          loading: false,
-          error: `搜尋失敗：${err.message}`,
-          retryFn: () => loadSearchPage(keyword, page, append)
+          error: '所有資源站皆無回應，請確認網路連線或切換上方 CORS 代理後重試。',
+          retryFn: () => loadAggregatedSearch(keyword)
         });
-        dom.btnLoadMore.disabled = false;
-        dom.btnLoadMore.textContent = '載入更多';
+        return;
       }
+
+      dom.sectionCount.textContent = `${okSites}/${API_SOURCES.length} 站回應 · 共 ${state.aggSearchResults.length} 筆結果`;
+      renderAggSearchFilterChips();
+      applyAggSearchFilter();
+    }
+
+    // 相容舊呼叫點
+    function loadSearchPage(keyword) {
+      loadAggregatedSearch(keyword);
     }
 
     async function switchTab(tabName) {
@@ -3301,6 +3821,9 @@
       } else if (lower === 'f') {
         e.preventDefault();
         toggleFullscreen();
+      } else if (lower === 'i') {
+        e.preventDefault();
+        togglePiP();
       } else if (lower === 'n') {
         const src = state.sources[state.activeSourceIndex];
         if (src && state.activeEpIndex < src.episodes.length - 1) {
@@ -3388,14 +3911,23 @@
 
       dom.searchForm.onsubmit = (e) => {
         e.preventDefault();
-        const kw = dom.searchInput.value.trim();
-        if (!kw) return;
-        dom.searchInput.blur();
-        state.activeTab = 'search';
-        state.searchKeyword = kw;
-        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-        loadSearchPage(kw, 1, false);
+        triggerSearch(dom.searchInput.value);
       };
+
+      const openSearchHistory = () => {
+        if (state.searchHistory.length > 0) {
+          renderSearchHistory();
+          dom.searchHistoryDropdown.classList.remove('hidden');
+        }
+      };
+      dom.searchInput.addEventListener('focus', openSearchHistory);
+      dom.searchInput.addEventListener('click', openSearchHistory);
+      dom.btnClearSearchHistory.onclick = clearSearchHistory;
+      document.addEventListener('click', (e) => {
+        if (!dom.searchWrap.contains(e.target)) {
+          dom.searchHistoryDropdown.classList.add('hidden');
+        }
+      });
 
       // 播放器與選集按鈕
       dom.btnRetryPlay.onclick = () => {
@@ -3458,7 +3990,27 @@
           showToast('⏮ 已從 00:00 重新播放');
         }
       };
+      dom.btnPiP.onclick = togglePiP;
       dom.btnFullscreen.onclick = toggleFullscreen;
+
+      dom.video.addEventListener('enterpictureinpicture', () => {
+        dom.btnPiP.classList.add('pip-active');
+        dom.btnPiP.textContent = '⧉ 退出子母';
+        showToast('⧉ 已開啟子母畫面');
+      });
+      dom.video.addEventListener('leavepictureinpicture', () => {
+        dom.btnPiP.classList.remove('pip-active');
+        dom.btnPiP.textContent = '⧉ 子母畫面';
+      });
+      dom.video.addEventListener('play', () => {
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+        updateMediaSessionPosition();
+      });
+      dom.video.addEventListener('pause', () => {
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+        updateMediaSessionPosition();
+      });
+      dom.video.addEventListener('loadedmetadata', updateMediaSessionPosition);
       dom.btnToggleShortcuts.onclick = () => dom.shortcutPanel.classList.toggle('hidden');
 
       // 觀看進度事件
@@ -3654,6 +4206,7 @@
 
     // 啟動
     (async function init() {
+      initPwaManifest();
       initSelectors();
       applyPlaybackRate(state.playbackRate, false);
       initGestureControls();
