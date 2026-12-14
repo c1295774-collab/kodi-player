@@ -1,0 +1,3471 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>動漫播放器 Kodi 模式 v3</title>
+  <!-- hls.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+  <!-- OpenCC 繁轉簡 CDN（離線或載入失敗時會自動退回內建對照表） -->
+  <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/t2cn.js"></script>
+  <style>
+    :root {
+      --bg-main: #141414;
+      --bg-card: #1f1f1f;
+      --bg-elevated: #262626;
+      --bg-hover: #333333;
+      --accent: #e50914;
+      --accent-hover: #f6121d;
+      --text-primary: #ffffff;
+      --text-secondary: #b3b3b3;
+      --text-muted: #777777;
+      --border: #2e2e2e;
+      --success: #46d369;
+      --warning: #f5c518;
+      --info: #38bdf8;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: calc(56px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(20, 20, 20, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      padding-top: calc(10px + env(safe-area-inset-top));
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand span {
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .ctrl-group select {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      outline: none;
+      cursor: pointer;
+      max-width: 155px;
+    }
+
+    .ctrl-group select:focus {
+      border-color: var(--accent);
+    }
+
+    .sync-btn {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+
+    .sync-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #666;
+    }
+
+    .sync-dot.connected {
+      background: var(--success);
+      box-shadow: 0 0 6px var(--success);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* 16:9 Player Section */
+    .player-wrapper {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto 16px;
+    }
+
+    .player-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .player-box video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #000;
+    }
+
+    /* 手機手勢感應層（保留底部 54px 給原生播放控制條） */
+    .gesture-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 54px;
+      z-index: 6;
+      background: transparent;
+      touch-action: manipulation;
+    }
+
+    /* 播放器內 HUD 提示 */
+    .player-toast {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      background: rgba(0, 0, 0, 0.84);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .player-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      background: rgba(10, 10, 10, 0.9);
+      z-index: 15;
+      gap: 12px;
+    }
+
+    .player-overlay.hidden {
+      display: none;
+    }
+
+    .idle-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(229, 9, 20, 0.15);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 1.5rem;
+      padding-left: 4px;
+    }
+
+    .error-title {
+      color: #ff6b6b;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .error-detail {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      max-width: 520px;
+      word-break: break-word;
+    }
+
+    .overlay-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    /* 手機 / 桌面快速操控列 */
+    .quick-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: #1a1a1a;
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      padding: 8px 10px;
+      margin-top: -4px;
+    }
+
+    .quick-bar.active {
+      display: flex;
+    }
+
+    .quick-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .quick-btn {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      min-height: 36px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.15s, border-color 0.15s;
+      touch-action: manipulation;
+    }
+
+    .quick-btn:hover {
+      background: var(--bg-hover);
+      border-color: #555;
+    }
+
+    .quick-btn:active {
+      transform: scale(0.97);
+    }
+
+    .quick-btn.op-btn {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--info);
+    }
+
+    /* 快捷鍵說明面板 */
+    .shortcut-panel {
+      background: #1a1a1a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .shortcut-panel.hidden {
+      display: none;
+    }
+
+    .shortcut-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 8px 12px;
+      margin-top: 8px;
+    }
+
+    .shortcut-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kbd {
+      display: inline-block;
+      background: var(--bg-elevated);
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 0.74rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #fff;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    /* Now Playing & Episode Panel */
+    .now-playing {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .now-playing.active {
+      display: block;
+    }
+
+    .np-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .np-title-group {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .np-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .np-title-group h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .np-meta {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .np-badge {
+      background: rgba(229, 9, 20, 0.2);
+      color: #ff7b82;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .np-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* 劇情簡介折疊區 */
+    .vod-desc-box {
+      background: #181818;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .vod-desc-box.hidden {
+      display: none;
+    }
+
+    .vod-desc-meta {
+      color: #ccc;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+    }
+
+    /* 設定列：線路 + 自動跳片頭 */
+    .meta-tools-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .source-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .source-chip {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      min-height: 32px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .source-chip:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .source-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .op-skip-setting {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .op-skip-setting select {
+      background: var(--bg-elevated);
+      color: var(--info);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .ep-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .ep-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sort-btn {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sort-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .episode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .episode-grid::-webkit-scrollbar {
+      width: 6px;
+    }
+    .episode-grid::-webkit-scrollbar-thumb {
+      background: #444;
+      border-radius: 3px;
+    }
+
+    .ep-btn {
+      position: relative;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 6px;
+      min-height: 38px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.15s;
+      touch-action: manipulation;
+    }
+
+    .ep-btn:hover {
+      background: var(--bg-hover);
+      border-color: #555;
+    }
+
+    .ep-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .ep-btn.last-watched::after {
+      content: "上次";
+      position: absolute;
+      top: 1px;
+      right: 2px;
+      font-size: 0.6rem;
+      background: var(--success);
+      color: #000;
+      padding: 0 3px;
+      border-radius: 3px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    /* Continue Watching Rail（繼續觀看獨立區塊） */
+    .cw-section {
+      margin: 18px 0 8px;
+    }
+
+    .cw-section.hidden {
+      display: none;
+    }
+
+    .cw-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cw-header h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cw-rail {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: #444 transparent;
+    }
+
+    .cw-card {
+      position: relative;
+      flex: 0 0 142px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .cw-card:hover {
+      transform: translateY(-3px);
+      border-color: #555;
+    }
+
+    .cw-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #1a1a1a;
+      overflow: hidden;
+    }
+
+    .cw-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cw-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+
+    .cw-remove:hover {
+      background: var(--accent);
+    }
+
+    .cw-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .cw-progress-fill {
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .cw-body {
+      padding: 7px 8px;
+    }
+
+    .cw-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cw-sub {
+      font-size: 0.7rem;
+      color: var(--success);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      min-height: 36px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      touch-action: manipulation;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-success {
+      background: rgba(70, 211, 105, 0.16);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: rgba(70, 211, 105, 0.28);
+    }
+
+    .btn-warn {
+      background: rgba(245, 197, 24, 0.16);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    /* Tabs & Search Bar */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 16px 0 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      border-radius: 20px;
+      padding: 8px 16px;
+      min-height: 38px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      touch-action: manipulation;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .search-form {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      max-width: 380px;
+      min-width: 220px;
+    }
+
+    .search-input {
+      flex: 1;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 8px 14px;
+      min-height: 38px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Sub-category Chips */
+    .sub-categories {
+      display: flex;
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .sub-categories::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .sub-categories {
+        flex-wrap: wrap;
+        overflow-x: visible;
+      }
+      .search-input {
+        font-size: 0.9rem;
+      }
+    }
+
+    .cat-chip {
+      flex: 0 0 auto;
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 7px 14px;
+      min-height: 34px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      touch-action: manipulation;
+    }
+
+    .cat-chip:hover {
+      color: var(--text-primary);
+      border-color: #555;
+    }
+
+    .cat-chip.active {
+      background: #fff;
+      color: #000;
+      border-color: #fff;
+      font-weight: 700;
+    }
+
+    /* Status / Section Header */
+    .section-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    /* Poster Card Wall */
+    .poster-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .poster-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+    }
+
+    @media (min-width: 840px) {
+      .poster-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (min-width: 1080px) {
+      .poster-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 16px;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #444;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .poster-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background: #1a1a1a;
+      overflow: hidden;
+    }
+
+    .poster-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover .poster-wrap img {
+      transform: scale(1.04);
+    }
+
+    .badge-top-left {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.78);
+      color: var(--warning);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      backdrop-filter: blur(4px);
+    }
+
+    .badge-unread {
+      position: absolute;
+      top: 32px;
+      left: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .badge-unread.top-slot {
+      top: 8px;
+    }
+
+    .badge-top-right {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(70, 211, 105, 0.92);
+      color: #000;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      max-width: 68%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 18px 8px 6px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.92));
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.35;
+    }
+
+    .card-meta {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 2px;
+    }
+
+    /* Loading & Error States */
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid rgba(255, 255, 255, 0.18);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .state-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 48px 16px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .load-more-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 24px;
+    }
+
+    /* Modal（同步與備份） */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .modal-section {
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .modal-section h4 {
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      margin-top: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      background: var(--bg-elevated);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .sync-status-msg {
+      font-size: 0.8rem;
+      margin-top: 8px;
+      color: var(--text-secondary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 10px;
+      }
+      .header-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .ctrl-group select {
+        max-width: 125px;
+      }
+      .np-controls {
+        width: 100%;
+      }
+      .np-controls .btn {
+        flex: 1 1 auto;
+        padding: 7px 8px;
+        font-size: 0.78rem;
+      }
+      .quick-btn {
+        flex: 1 1 auto;
+        padding: 7px 6px;
+        font-size: 0.76rem;
+      }
+      .desktop-only {
+        display: none !important;
+      }
+      .search-form {
+        max-width: 100%;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand" id="brandLogo">
+        KODI <span>動漫影視 v3</span>
+      </div>
+      <div class="header-controls">
+        <div class="ctrl-group">
+          <label for="apiSelect">片源：</label>
+          <select id="apiSelect"></select>
+        </div>
+        <div class="ctrl-group">
+          <label for="proxySelect">代理：</label>
+          <select id="proxySelect"></select>
+        </div>
+        <button id="btnOpenSync" class="sync-btn" title="跨裝置同步與備份">
+          <span id="syncDot" class="sync-dot"></span>同步
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 16:9 播放器區 -->
+    <section class="player-wrapper">
+      <div class="player-box" id="playerBox">
+        <video
+          id="videoPlayer"
+          controls
+          playsinline
+          webkit-playsinline
+          x5-playsinline
+          preload="metadata"
+        ></video>
+
+        <!-- 手機手勢感應層（雙擊左右快轉/倒轉、長按 2 倍速） -->
+        <div id="gestureLayer" class="gesture-layer hidden"></div>
+
+        <!-- HUD 浮動提示 -->
+        <div id="playerToast" class="player-toast"></div>
+
+        <!-- 待機畫面 -->
+        <div id="playerIdle" class="player-overlay">
+          <div class="idle-icon">▶</div>
+          <div style="font-size: 1rem; font-weight: 600;">點擊下方海報開始播放</div>
+          <div style="font-size: 0.82rem; color: var(--text-secondary);">支援斷點續播、自動跳片頭、手機雙擊/長按倍速與多站片源</div>
+        </div>
+
+        <!-- 載入中畫面 -->
+        <div id="playerLoading" class="player-overlay hidden">
+          <div class="spinner"></div>
+          <div id="playerLoadingText" style="font-size: 0.9rem;">正在載入串流...</div>
+        </div>
+
+        <!-- 播放錯誤畫面 -->
+        <div id="playerError" class="player-overlay hidden">
+          <div class="error-title">播放失敗</div>
+          <div id="playerErrorMsg" class="error-detail"></div>
+          <div class="overlay-actions">
+            <button id="btnRetryPlay" class="btn btn-primary">重試播放</button>
+            <button id="btnSwitchSourceOverlay" class="btn hidden">換一條線路</button>
+            <button id="btnSwitchSiteOverlay" class="btn">🔄 換站搜尋此片</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 手機 / 桌面快速操控列 -->
+      <div id="quickBar" class="quick-bar">
+        <div class="quick-group">
+          <button id="btnSeekBack" class="quick-btn" title="倒轉 10 秒 (←)">↺ -10秒</button>
+          <button id="btnSeekFwd" class="quick-btn" title="快轉 10 秒 (→)">↻ +10秒</button>
+          <button id="btnSkipOp" class="quick-btn op-btn" title="跳過片頭 +90 秒 (S)">⏭ 跳片頭</button>
+          <button id="btnSpeed" class="quick-btn" title="切換播放速度 ([ / ])">⚡ 1.0x</button>
+          <button id="btnRestartEp" class="quick-btn" title="從 00:00 重新播放 (0)">⏮ 從頭</button>
+          <button id="btnFullscreen" class="quick-btn" title="全螢幕 (F)">⛶ 全螢幕</button>
+          <button id="btnToggleShortcuts" class="quick-btn desktop-only" title="顯示/隱藏鍵盤快捷鍵說明">⌨ 快捷鍵</button>
+        </div>
+      </div>
+
+      <!-- 電腦鍵盤快捷鍵與手機手勢說明 -->
+      <div id="shortcutPanel" class="shortcut-panel hidden">
+        <div style="font-weight: 700; color: #fff;">操控說明（電腦鍵盤快捷鍵 / 手機觸控手勢）</div>
+        <div class="shortcut-grid">
+          <div class="shortcut-item"><span class="kbd">Space</span> / <span class="kbd">K</span> 播放 / 暫停</div>
+          <div class="shortcut-item"><span class="kbd">←</span> / <span class="kbd">→</span> 倒轉 / 快轉 10 秒</div>
+          <div class="shortcut-item"><span class="kbd">S</span> 跳過片頭 (+90 秒)</div>
+          <div class="shortcut-item"><span class="kbd">↑</span> / <span class="kbd">↓</span> 音量 ±10%</div>
+          <div class="shortcut-item"><span class="kbd">F</span> 全螢幕 / <span class="kbd">M</span> 靜音</div>
+          <div class="shortcut-item"><span class="kbd">N</span> / <span class="kbd">P</span> 下一集 / 上一集</div>
+          <div class="shortcut-item"><span class="kbd">[</span> / <span class="kbd">]</span> 減速 / 加速</div>
+          <div class="shortcut-item"><span class="kbd">0</span> 從頭播放本集</div>
+        </div>
+        <div style="margin-top: 8px; color: var(--info); font-size: 0.78rem;">
+          📱 手機手勢：雙擊畫面左側／右側可倒轉／快轉 10 秒；長按畫面不放可暫時 2.0x 快進，放開恢復原速。
+        </div>
+      </div>
+
+      <!-- 正在播放資訊與選集區 -->
+      <div id="nowPlayingPanel" class="now-playing">
+        <div class="np-header">
+          <div class="np-title-group">
+            <div class="np-title-row">
+              <h2 id="npTitle">影片名稱</h2>
+              <button id="btnTrackToggle" class="btn" style="min-height: 30px; padding: 3px 10px; font-size: 0.78rem;">☆ 加入追番</button>
+              <button id="btnDescToggle" class="btn" style="min-height: 30px; padding: 3px 10px; font-size: 0.78rem;">📖 簡介</button>
+            </div>
+            <div class="np-meta">
+              <span id="npCurrentEp" class="np-badge">未選擇集數</span>
+              <span id="npInfoText"></span>
+            </div>
+          </div>
+          <div class="np-controls">
+            <button id="btnResumeLast" class="btn btn-success hidden">▶ 續播上次進度</button>
+            <button id="btnPrevEp" class="btn" disabled>上一集</button>
+            <button id="btnNextEp" class="btn" disabled>下一集</button>
+            <button id="btnSwitchSourceBar" class="btn hidden">換線路</button>
+            <button id="btnSwitchSiteBar" class="btn" title="改用下一個資源站搜尋此片">🔄 換站搜</button>
+          </div>
+        </div>
+
+        <!-- 劇情簡介折疊面板 -->
+        <div id="vodDescBox" class="vod-desc-box hidden">
+          <div id="vodDescMeta" class="vod-desc-meta"></div>
+          <div id="vodDescContent"></div>
+        </div>
+
+        <!-- 線路切換 + 每部專屬自動跳片頭 -->
+        <div class="meta-tools-row">
+          <div id="sourceBar" class="source-bar hidden"></div>
+          <div class="op-skip-setting">
+            <label for="opSkipSelect">自動跳片頭：</label>
+            <select id="opSkipSelect">
+              <option value="0">關閉</option>
+              <option value="60">60 秒 (1:00)</option>
+              <option value="90">90 秒 (1:30)</option>
+              <option value="110">110 秒 (1:50)</option>
+              <option value="120">120 秒 (2:00)</option>
+              <option value="150">150 秒 (2:30)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 集數標題與倒序切換 -->
+        <div class="ep-section-header">
+          <span id="epCountLabel">集數清單</span>
+          <div class="ep-header-right">
+            <span id="lastWatchedHint" style="color: var(--success);"></span>
+            <button id="btnSortEp" class="sort-btn">⇅ 正序</button>
+          </div>
+        </div>
+        <div id="episodeGrid" class="episode-grid"></div>
+      </div>
+    </section>
+
+    <!-- 繼續觀看獨立區塊 -->
+    <section id="continueWatchingSection" class="cw-section hidden">
+      <div class="cw-header">
+        <h3>🕒 繼續觀看</h3>
+      </div>
+      <div id="continueWatchingRail" class="cw-rail"></div>
+    </section>
+
+    <!-- 分頁與搜尋列 -->
+    <section class="nav-bar">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="donghua">動漫</button>
+        <button class="tab-btn" data-tab="movie">電影專區</button>
+        <button class="tab-btn" data-tab="tv">電視劇專區</button>
+      </div>
+      <form id="searchForm" class="search-form">
+        <input id="searchInput" class="search-input" type="search" placeholder="搜尋片名（自動繁轉簡）..." />
+        <button type="submit" class="btn btn-primary">搜尋</button>
+      </form>
+    </section>
+
+    <!-- 子分類列 -->
+    <section id="subCategories" class="sub-categories"></section>
+
+    <!-- 狀態資訊 -->
+    <div id="sectionInfo" class="section-info">
+      <span id="sectionTitle">我的追番清單</span>
+      <span id="sectionCount"></span>
+    </div>
+
+    <!-- 片單錯誤提示 -->
+    <div id="listError" class="state-box hidden">
+      <div class="error-title">載入失敗</div>
+      <div id="listErrorMsg" class="error-detail"></div>
+      <button id="btnRetryList" class="btn btn-primary">重試載入</button>
+    </div>
+
+    <!-- 片單 Loading -->
+    <div id="listLoading" class="state-box hidden">
+      <div class="spinner"></div>
+      <div id="listLoadingText">正在從 API 載入片單...</div>
+    </div>
+
+    <!-- 海報卡片牆 -->
+    <section id="posterGrid" class="poster-grid"></section>
+
+    <!-- 載入更多 -->
+    <div id="loadMoreWrap" class="load-more-wrap hidden">
+      <button id="btnLoadMore" class="btn">載入更多</button>
+    </div>
+  </main>
+
+  <!-- 跨裝置同步與備份 Modal -->
+  <div id="syncModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>☁ 跨裝置同步與備份</h3>
+        <button id="btnCloseSync" class="modal-close">&times;</button>
+      </div>
+
+      <div class="modal-section">
+        <h4>1. Firebase 即時雲端同步（手機 ↔ 電腦自動同步）</h4>
+        <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5;">
+          填入你的 Firebase Realtime Database 網址與自訂代碼，開啟網頁或更新觀看進度時會自動合併同步追番清單、觀看秒數與自動跳片頭設定。
+        </div>
+        <label class="field-label" for="fbUrlInput">Firebase Realtime Database URL</label>
+        <input id="fbUrlInput" class="text-input" type="url" placeholder="https://你的專案-default-rtdb.firebaseio.com" />
+        <label class="field-label" for="fbSyncIdInput">同步代碼（兩台裝置填相同的名稱即可）</label>
+        <input id="fbSyncIdInput" class="text-input" type="text" placeholder="例如：my_kodi_room" />
+        <div class="modal-actions">
+          <button id="btnFbSyncNow" class="btn btn-primary">儲存並立即雙向同步</button>
+          <button id="btnFbDisconnect" class="btn">清除雲端設定</button>
+        </div>
+        <div id="syncStatusMsg" class="sync-status-msg"></div>
+      </div>
+
+      <div class="modal-section">
+        <h4>2. 本機 JSON 匯出 / 匯入</h4>
+        <div style="font-size: 0.78rem; color: var(--text-secondary);">
+          不使用雲端時，也可以直接匯出備份檔移轉到手機或其他瀏覽器。
+        </div>
+        <div class="modal-actions">
+          <button id="btnExportJson" class="btn">⬇ 下載備份 (JSON)</button>
+          <button id="btnImportJson" class="btn">⬆ 匯入備份</button>
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h4>3. 追番清單重置</h4>
+        <div class="modal-actions">
+          <button id="btnResetTracked" class="btn">恢復預設 8 部追番</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       集中設定區：修改多資源站 API、CORS 代理、預設追番與分類皆在此調整
+       ========================================================================= */
+    const API_SOURCES = [
+      { id: 'modu',       name: '魔都資源 (預設)', base: 'https://www.moduzy.com' },
+      { id: 'modu_caiji', name: '魔都採集備用',   base: 'https://caiji.moduapi.cc' },
+      { id: 'lzi',        name: '量子資源',       base: 'https://cj.lziapi.com' },
+      { id: 'ffzy',       name: '非凡資源',       base: 'https://cj.ffzyapi.com' },
+      { id: 'bfzy',       name: '暴風資源',       base: 'https://bfzyapi.com' },
+      { id: 'wolong',     name: '臥龍資源',       base: 'https://collect.wolongzyw.com' }
+    ];
+
+    const PROXY = 'https://my-cors-proxy.c1295774.workers.dev/?url=';
+
+    const PROXY_OPTIONS = [
+      { label: 'Cloudflare Worker（預設）', value: PROXY },
+      { label: 'allorigins', value: 'https://api.allorigins.win/raw?url=' },
+      { label: 'codetabs', value: 'https://api.codetabs.com/v1/proxy?quest=' },
+      { label: '不使用代理（直連）', value: '' }
+    ];
+
+    // 預設追番清單（可在介面中直接點擊「★ 追番」自由增減）
+    const DEFAULT_TRACKED_DONGHUA = [
+      '凡人修仙傳',
+      '仙逆',
+      '遮天',
+      '一斬蒼穹',
+      '滄元圖',
+      '牧神記',
+      '光陰之外',
+      '擇日飛升'
+    ];
+
+    const MOVIE_CATEGORIES = [
+      { label: '動作', keywords: ['动作'], fallbackId: 6 },
+      { label: '喜劇', keywords: ['喜剧'], fallbackId: 7 },
+      { label: '愛情', keywords: ['爱情'], fallbackId: 8 },
+      { label: '科幻', keywords: ['科幻'], fallbackId: 9 },
+      { label: '恐怖', keywords: ['恐怖'], fallbackId: 10 },
+      { label: '劇情', keywords: ['剧情'], fallbackId: 11 },
+      { label: '戰爭', keywords: ['战争'], fallbackId: 12 }
+    ];
+
+    const TV_CATEGORIES = [
+      { label: '國產劇', keywords: ['国产', '大陆', '内地'], fallbackId: 13 },
+      { label: '港台劇', keywords: ['港台', '香港', '台湾'], fallbackId: 14 },
+      { label: '日韓劇', keywords: ['日韩', '日本', '韩国'], fallbackId: 15 },
+      { label: '歐美劇', keywords: ['欧美'], fallbackId: 16 }
+    ];
+
+    const ANIME_CATEGORY_KEYWORDS = ['动漫', '动画', '国产动漫'];
+    const ANIME_FALLBACK_ID = 4;
+    const SPEED_STEPS = [0.75, 1.0, 1.25, 1.5, 2.0];
+
+    /* =========================================================================
+       繁轉簡工具（優先使用 OpenCC CDN，失敗退回內建對照表）
+       ========================================================================= */
+    let openccConverter = null;
+    try {
+      if (window.OpenCC && typeof window.OpenCC.Converter === 'function') {
+        openccConverter = window.OpenCC.Converter({ from: 'tw', to: 'cn' });
+      }
+    } catch (e) {
+      openccConverter = null;
+    }
+
+    const FALLBACK_T2S_MAP = {
+      '傳': '传', '斬': '斩', '蒼': '苍', '滄': '沧', '圖': '图', '記': '记',
+      '陰': '阴', '擇': '择', '飛': '飞', '動': '动', '漫': '漫', '劇': '剧',
+      '電': '电', '視': '视', '愛': '爱', '國': '国', '產': '产', '臺': '台',
+      '韓': '韩', '歐': '欧', '戰': '战', '爭': '争', '紀': '纪', '錄': '录',
+      '片': '片', '萬': '万', '與': '与', '業': '业', '東': '东', '絲': '丝',
+      '兩': '两', '嚴': '严', '喪': '丧', '個': '个', '臨': '临', '麗': '丽',
+      '舉': '举', '義': '义', '烏': '乌', '樂': '乐', '書': '书', '買': '买',
+      '亂': '乱', '雲': '云', '亞': '亚', '親': '亲', '億': '亿', '僅': '仅',
+      '從': '从', '倉': '仓', '儀': '仪', '們': '们', '價': '价', '眾': '众',
+      '優': '优', '會': '会', '體': '体', '傷': '伤', '倫': '伦', '偽': '伪',
+      '俠': '侠', '偵': '侦', '側': '侧', '傑': '杰', '備': '备', '劍': '剑',
+      '龍': '龙', '鳳': '凤', '聖': '圣', '神': '神', '魔': '魔', '靈': '灵',
+      '界': '界', '師': '师', '鬥': '斗', '破': '破', '羅': '罗', '陸': '陆',
+      '吞': '吞', '噬': '噬', '星': '星', '空': '空', '完': '完', '美': '美',
+      '世': '世', '無': '无', '雙': '双', '長': '长', '風': '风', '華': '华',
+      '夢': '梦', '紅': '红', '樓': '楼', '遊': '游', '戲': '戏', '異': '异',
+      '獸': '兽', '軍': '军', '團': '团', '復': '复', '仇': '仇', '聯': '联',
+      '盟': '盟', '銀': '银', '河': '河', '護': '护', '衛': '卫', '隊': '队',
+      '殺': '杀', '手': '手', '黑': '黑', '幫': '帮', '警': '警', '察': '察',
+      '醫': '医', '學': '学', '園': '园', '戀': '恋', '懸': '悬', '疑': '疑',
+      '驚': '惊', '悚': '悚', '奇': '奇', '幻': '幻', '冒': '冒', '險': '险',
+      '歷': '历', '史': '史', '實': '实', '驗': '验', '謎': '谜'
+    };
+
+    function toSimplified(text) {
+      if (!text) return '';
+      if (openccConverter) {
+        try {
+          return openccConverter(text);
+        } catch (e) {}
+      }
+      return Array.from(text).map(ch => FALLBACK_T2S_MAP[ch] || ch).join('');
+    }
+
+    /* =========================================================================
+       LocalStorage Key 與全域狀態
+       ========================================================================= */
+    const KEYS = {
+      HISTORY: 'kodi_player_watch_history_v1',
+      PROXY: 'kodi_player_proxy_v1',
+      API_ID: 'kodi_player_api_id_v1',
+      SPEED: 'kodi_player_speed_v1',
+      TRACKED: 'kodi_player_tracked_v1',
+      EP_DESC: 'kodi_player_ep_desc_v1',
+      OP_SKIP: 'kodi_player_op_skip_v1',
+      FB_CFG: 'kodi_player_fb_cfg_v1'
+    };
+
+    function readJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.warn('localStorage 寫入失敗:', e);
+      }
+    }
+
+    const savedSpeed = parseFloat(localStorage.getItem(KEYS.SPEED));
+    const savedApiId = localStorage.getItem(KEYS.API_ID) || API_SOURCES[0].id;
+    const validApi = API_SOURCES.find(s => s.id === savedApiId) || API_SOURCES[0];
+
+    const state = {
+      apiId: validApi.id,
+      apiBase: validApi.base,
+      proxy: localStorage.getItem(KEYS.PROXY) ?? PROXY,
+      playbackRate: SPEED_STEPS.includes(savedSpeed) ? savedSpeed : 1.0,
+      epDesc: localStorage.getItem(KEYS.EP_DESC) === '1',
+      trackedList: readJson(KEYS.TRACKED, [...DEFAULT_TRACKED_DONGHUA]),
+      opSkipMap: readJson(KEYS.OP_SKIP, {}),
+      fbConfig: readJson(KEYS.FB_CFG, { url: '', syncId: '' }),
+      apiCategories: [],
+      categoriesLoaded: false,
+      activeTab: 'donghua',
+      donghuaMode: 'tracked',
+      activeSubCatIndex: 0,
+      searchKeyword: '',
+      page: 1,
+      pageCount: 1,
+      items: [],
+      currentVod: null,
+      sources: [],
+      activeSourceIndex: 0,
+      activeEpIndex: -1,
+      hlsInstance: null,
+      lastRetryFn: null,
+      lastProgressSaveAt: 0,
+      toastTimer: null,
+      cloudPushTimer: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const dom = {
+      apiSelect: $('apiSelect'),
+      proxySelect: $('proxySelect'),
+      btnOpenSync: $('btnOpenSync'),
+      syncDot: $('syncDot'),
+      brandLogo: $('brandLogo'),
+      playerBox: $('playerBox'),
+      video: $('videoPlayer'),
+      gestureLayer: $('gestureLayer'),
+      playerToast: $('playerToast'),
+      playerIdle: $('playerIdle'),
+      playerLoading: $('playerLoading'),
+      playerLoadingText: $('playerLoadingText'),
+      playerError: $('playerError'),
+      playerErrorMsg: $('playerErrorMsg'),
+      btnRetryPlay: $('btnRetryPlay'),
+      btnSwitchSourceOverlay: $('btnSwitchSourceOverlay'),
+      btnSwitchSiteOverlay: $('btnSwitchSiteOverlay'),
+      quickBar: $('quickBar'),
+      btnSeekBack: $('btnSeekBack'),
+      btnSeekFwd: $('btnSeekFwd'),
+      btnSkipOp: $('btnSkipOp'),
+      btnSpeed: $('btnSpeed'),
+      btnRestartEp: $('btnRestartEp'),
+      btnFullscreen: $('btnFullscreen'),
+      btnToggleShortcuts: $('btnToggleShortcuts'),
+      shortcutPanel: $('shortcutPanel'),
+      nowPlayingPanel: $('nowPlayingPanel'),
+      npTitle: $('npTitle'),
+      btnTrackToggle: $('btnTrackToggle'),
+      btnDescToggle: $('btnDescToggle'),
+      vodDescBox: $('vodDescBox'),
+      vodDescMeta: $('vodDescMeta'),
+      vodDescContent: $('vodDescContent'),
+      npCurrentEp: $('npCurrentEp'),
+      npInfoText: $('npInfoText'),
+      btnResumeLast: $('btnResumeLast'),
+      btnPrevEp: $('btnPrevEp'),
+      btnNextEp: $('btnNextEp'),
+      btnSwitchSourceBar: $('btnSwitchSourceBar'),
+      btnSwitchSiteBar: $('btnSwitchSiteBar'),
+      sourceBar: $('sourceBar'),
+      opSkipSelect: $('opSkipSelect'),
+      epCountLabel: $('epCountLabel'),
+      lastWatchedHint: $('lastWatchedHint'),
+      btnSortEp: $('btnSortEp'),
+      episodeGrid: $('episodeGrid'),
+      continueWatchingSection: $('continueWatchingSection'),
+      continueWatchingRail: $('continueWatchingRail'),
+      searchForm: $('searchForm'),
+      searchInput: $('searchInput'),
+      subCategories: $('subCategories'),
+      sectionTitle: $('sectionTitle'),
+      sectionCount: $('sectionCount'),
+      listError: $('listError'),
+      listErrorMsg: $('listErrorMsg'),
+      btnRetryList: $('btnRetryList'),
+      listLoading: $('listLoading'),
+      listLoadingText: $('listLoadingText'),
+      posterGrid: $('posterGrid'),
+      loadMoreWrap: $('loadMoreWrap'),
+      btnLoadMore: $('btnLoadMore'),
+      syncModal: $('syncModal'),
+      btnCloseSync: $('btnCloseSync'),
+      fbUrlInput: $('fbUrlInput'),
+      fbSyncIdInput: $('fbSyncIdInput'),
+      btnFbSyncNow: $('btnFbSyncNow'),
+      btnFbDisconnect: $('btnFbDisconnect'),
+      syncStatusMsg: $('syncStatusMsg'),
+      btnExportJson: $('btnExportJson'),
+      btnImportJson: $('btnImportJson'),
+      importFileInput: $('importFileInput'),
+      btnResetTracked: $('btnResetTracked')
+    };
+
+    const FALLBACK_POSTER = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">
+        <rect width="300" height="450" fill="#222"/>
+        <text x="50%" y="50%" fill="#666" font-family="sans-serif" font-size="18" text-anchor="middle">無封面圖</text>
+      </svg>`
+    );
+
+    /* =========================================================================
+       共用工具：時間格式化、HUD 提示、HTML 淨化
+       ========================================================================= */
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '00:00';
+      const total = Math.floor(sec);
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      const mm = String(m).padStart(2, '0');
+      const ss = String(s).padStart(2, '0');
+      return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+    }
+
+    function showToast(text, duration = 1800) {
+      if (!text) return;
+      dom.playerToast.textContent = text;
+      dom.playerToast.classList.add('show');
+      if (state.toastTimer) clearTimeout(state.toastTimer);
+      if (duration > 0) {
+        state.toastTimer = setTimeout(() => {
+          dom.playerToast.classList.remove('show');
+        }, duration);
+      }
+    }
+
+    function hideToast() {
+      if (state.toastTimer) clearTimeout(state.toastTimer);
+      dom.playerToast.classList.remove('show');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function stripHtml(html) {
+      if (!html) return '';
+      return String(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    /* =========================================================================
+       觀看紀錄、追番管理、自動跳片頭設定
+       ========================================================================= */
+    function loadHistory() {
+      return readJson(KEYS.HISTORY, {});
+    }
+
+    function saveHistoryObj(history) {
+      writeJson(KEYS.HISTORY, history);
+      scheduleCloudPush();
+    }
+
+    function getVodHistory(vodId, vodName = '') {
+      const history = loadHistory();
+      if (vodId && history[String(vodId)]) return history[String(vodId)];
+      if (vodName) {
+        const simplified = toSimplified(vodName);
+        const found = Object.values(history).find(h =>
+          h.vodName === vodName || toSimplified(h.vodName || '') === simplified
+        );
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function getSavedEpTime(vodId, epIndex, vodName = '') {
+      const hist = getVodHistory(vodId, vodName);
+      if (!hist) return 0;
+      if (hist.epTimes && typeof hist.epTimes[String(epIndex)] === 'number') {
+        return hist.epTimes[String(epIndex)];
+      }
+      if (hist.epIndex === epIndex && typeof hist.currentTime === 'number') {
+        return hist.currentTime;
+      }
+      return 0;
+    }
+
+    function saveVodHistory(vod, sourceIndex, epIndex, epName, totalEps = 0) {
+      if (!vod || !vod.vod_id) return;
+      const history = loadHistory();
+      const key = String(vod.vod_id);
+      const prev = history[key] || {};
+      const epTimes = prev.epTimes || {};
+      history[key] = {
+        ...prev,
+        vodId: vod.vod_id,
+        apiId: state.apiId,
+        vodName: vod.vod_name,
+        vodPic: vod.vod_pic || prev.vodPic || '',
+        sourceIndex,
+        epIndex,
+        epName,
+        totalEps: totalEps || prev.totalEps || 0,
+        epTimes,
+        currentTime: epTimes[String(epIndex)] || 0,
+        updatedAt: Date.now()
+      };
+      saveHistoryObj(history);
+      renderContinueWatching();
+    }
+
+    function saveCurrentPlaybackTime(force = false, explicitTime = null) {
+      if (!state.currentVod || state.activeEpIndex < 0) return;
+      const now = Date.now();
+      if (!force && now - state.lastProgressSaveAt < 3000) return;
+
+      const cur = explicitTime !== null ? explicitTime : dom.video.currentTime;
+      const dur = dom.video.duration;
+      if (!isFinite(cur) || cur < 0) return;
+
+      let timeToSave = Math.floor(cur);
+      if (isFinite(dur) && dur > 60 && (dur - cur < 10 || cur / dur > 0.96)) {
+        timeToSave = 0;
+      }
+
+      const history = loadHistory();
+      const key = String(state.currentVod.vod_id);
+      const prev = history[key];
+      if (!prev) return;
+
+      if (!prev.epTimes) prev.epTimes = {};
+      prev.epTimes[String(state.activeEpIndex)] = timeToSave;
+      prev.currentTime = timeToSave;
+      if (isFinite(dur) && dur > 0) prev.duration = Math.floor(dur);
+      prev.updatedAt = now;
+
+      saveHistoryObj(history);
+      state.lastProgressSaveAt = now;
+
+      if (timeToSave > 0) {
+        dom.lastWatchedHint.textContent = `上次看到：${prev.epName} (${formatTime(timeToSave)})`;
+      }
+      if (force) renderContinueWatching();
+    }
+
+    function removeHistoryItem(key) {
+      const history = loadHistory();
+      delete history[String(key)];
+      saveHistoryObj(history);
+      renderContinueWatching();
+      refreshCardWatchedBadges();
+    }
+
+    // 追番清單增減
+    function isTrackedTitle(name) {
+      if (!name) return false;
+      const s = toSimplified(name);
+      return state.trackedList.some(t => t === name || toSimplified(t) === s);
+    }
+
+    function toggleTrackVod(name) {
+      if (!name) return;
+      const s = toSimplified(name);
+      const idx = state.trackedList.findIndex(t => t === name || toSimplified(t) === s);
+      if (idx >= 0) {
+        state.trackedList.splice(idx, 1);
+        showToast(`已移出追番：${name}`);
+      } else {
+        state.trackedList.unshift(name);
+        showToast(`★ 已加入追番：${name}`);
+      }
+      writeJson(KEYS.TRACKED, state.trackedList);
+      scheduleCloudPush();
+      updateTrackButtonUI();
+      if (state.activeTab === 'donghua') {
+        renderSubCategories();
+      }
+    }
+
+    function updateTrackButtonUI() {
+      if (!state.currentVod) return;
+      const tracked = isTrackedTitle(state.currentVod.vod_name);
+      dom.btnTrackToggle.textContent = tracked ? '★ 已追番' : '☆ 加入追番';
+      dom.btnTrackToggle.classList.toggle('btn-warn', tracked);
+    }
+
+    // 每部動漫自動跳片頭秒數
+    function getOpSkipSec(vod) {
+      if (!vod) return 0;
+      const byId = state.opSkipMap[String(vod.vod_id)];
+      if (typeof byId === 'number') return byId;
+      const byName = state.opSkipMap[toSimplified(vod.vod_name || '')];
+      return typeof byName === 'number' ? byName : 0;
+    }
+
+    function setOpSkipSec(vod, sec) {
+      if (!vod) return;
+      const val = Number(sec) || 0;
+      state.opSkipMap[String(vod.vod_id)] = val;
+      if (vod.vod_name) state.opSkipMap[toSimplified(vod.vod_name)] = val;
+      writeJson(KEYS.OP_SKIP, state.opSkipMap);
+      scheduleCloudPush();
+      showToast(val > 0 ? `⏭ 已設定本片自動跳片頭 ${val} 秒` : '已關閉本片自動跳片頭');
+    }
+
+    /* =========================================================================
+       Firebase Realtime Database 雙向同步 + JSON 匯出匯入
+       ========================================================================= */
+    function isFirebaseConfigured() {
+      return Boolean(state.fbConfig && state.fbConfig.url && state.fbConfig.syncId);
+    }
+
+    function updateSyncIndicator(connected) {
+      dom.syncDot.classList.toggle('connected', Boolean(connected));
+    }
+
+    function getFirebaseEndpoint() {
+      const base = state.fbConfig.url.trim().replace(/\/+$/, '');
+      const safeId = state.fbConfig.syncId.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+      return `${base}/kodi_player_sync/${safeId}.json`;
+    }
+
+    function buildSyncPayload() {
+      return {
+        version: 3,
+        updatedAt: Date.now(),
+        history: loadHistory(),
+        trackedList: state.trackedList,
+        opSkipMap: state.opSkipMap,
+        epDesc: state.epDesc,
+        playbackRate: state.playbackRate
+      };
+    }
+
+    function mergeSyncData(remote) {
+      if (!remote || typeof remote !== 'object') return;
+
+      // 合併觀看紀錄（依 updatedAt 取較新者）
+      const localHist = loadHistory();
+      const remoteHist = remote.history || {};
+      const mergedHist = { ...localHist };
+      Object.keys(remoteHist).forEach(k => {
+        const rItem = remoteHist[k];
+        const lItem = mergedHist[k];
+        if (!lItem || (rItem.updatedAt || 0) > (lItem.updatedAt || 0)) {
+          mergedHist[k] = rItem;
+        }
+      });
+      writeJson(KEYS.HISTORY, mergedHist);
+
+      // 合併追番清單（聯集去重）
+      if (Array.isArray(remote.trackedList) && remote.trackedList.length > 0) {
+        const seen = new Set();
+        const combined = [];
+        [...state.trackedList, ...remote.trackedList].forEach(title => {
+          const s = toSimplified(title);
+          if (!seen.has(s)) {
+            seen.add(s);
+            combined.push(title);
+          }
+        });
+        state.trackedList = combined;
+        writeJson(KEYS.TRACKED, combined);
+      }
+
+      // 合併自動跳片頭設定
+      if (remote.opSkipMap && typeof remote.opSkipMap === 'object') {
+        state.opSkipMap = { ...remote.opSkipMap, ...state.opSkipMap };
+        writeJson(KEYS.OP_SKIP, state.opSkipMap);
+      }
+    }
+
+    async function syncWithFirebase(silent = false) {
+      if (!isFirebaseConfigured()) {
+        updateSyncIndicator(false);
+        return;
+      }
+      const endpoint = getFirebaseEndpoint();
+      if (!silent) dom.syncStatusMsg.textContent = '正在與雲端同步...';
+
+      try {
+        // 1. 拉取雲端資料並合併
+        const getRes = await fetch(endpoint);
+        if (!getRes.ok) throw new Error(`讀取失敗 (HTTP ${getRes.status})`);
+        const remoteData = await getRes.json();
+        if (remoteData) mergeSyncData(remoteData);
+
+        // 2. 推送合併後的最新狀態回雲端
+        const payload = buildSyncPayload();
+        const putRes = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!putRes.ok) throw new Error(`寫入失敗 (HTTP ${putRes.status})`);
+
+        updateSyncIndicator(true);
+        renderContinueWatching();
+        refreshCardWatchedBadges();
+        if (state.currentVod) updateNowPlayingUI();
+        if (!silent) {
+          dom.syncStatusMsg.style.color = 'var(--success)';
+          dom.syncStatusMsg.textContent = `✔ 同步成功（${new Date().toLocaleTimeString()}）`;
+        }
+      } catch (err) {
+        updateSyncIndicator(false);
+        if (!silent) {
+          dom.syncStatusMsg.style.color = '#ff6b6b';
+          dom.syncStatusMsg.textContent = `✘ 同步失敗：${err.message}（請確認 Firebase Rules 已開放讀寫）`;
+        }
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!isFirebaseConfigured()) return;
+      if (state.cloudPushTimer) clearTimeout(state.cloudPushTimer);
+      state.cloudPushTimer = setTimeout(() => {
+        fetch(getFirebaseEndpoint(), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(buildSyncPayload())
+        }).then(r => updateSyncIndicator(r.ok)).catch(() => updateSyncIndicator(false));
+      }, 2500);
+    }
+
+    /* =========================================================================
+       API 請求與分類對應
+       ========================================================================= */
+    function buildApiUrl(pathWithQuery, customApiBase = null) {
+      const base = (customApiBase || state.apiBase).replace(/\/+$/, '');
+      const fullUrl = `${base}${pathWithQuery}`;
+      if (!state.proxy) return fullUrl;
+      return `${state.proxy}${encodeURIComponent(fullUrl)}`;
+    }
+
+    async function fetchApiJson(pathWithQuery, customApiBase = null) {
+      const url = buildApiUrl(pathWithQuery, customApiBase);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}（代理或 API 伺服器回應異常）`);
+        }
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          throw new Error('回傳內容非有效 JSON（可能是代理被阻擋或該資源站暫時無法連線）');
+        }
+        return data;
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          throw new Error('請求逾時（超過 15 秒），建議切換上方片源或代理後重試');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function ensureApiCategories() {
+      if (state.categoriesLoaded) return;
+      try {
+        const data = await fetchApiJson('/api.php/provide/vod/?ac=list');
+        if (Array.isArray(data.class)) {
+          state.apiCategories = data.class;
+          state.categoriesLoaded = true;
+        }
+      } catch (err) {
+        console.warn('分類清單載入失敗，將使用備用分類 ID:', err.message);
+      }
+    }
+
+    function resolveCategoryId(keywords, fallbackId) {
+      if (!state.apiCategories.length) return fallbackId;
+      for (const kw of keywords) {
+        const found = state.apiCategories.find(c =>
+          c.type_name && c.type_name.includes(kw)
+        );
+        if (found) return found.type_id;
+      }
+      return fallbackId;
+    }
+
+    function switchApiSourceById(newApiId, reloadView = true) {
+      const found = API_SOURCES.find(s => s.id === newApiId);
+      if (!found) return;
+      state.apiId = found.id;
+      state.apiBase = found.base;
+      state.categoriesLoaded = false;
+      localStorage.setItem(KEYS.API_ID, found.id);
+      dom.apiSelect.value = found.id;
+
+      if (reloadView) {
+        if (state.activeTab === 'search' && state.searchKeyword) {
+          loadSearchPage(state.searchKeyword, 1, false);
+        } else {
+          switchTab(state.activeTab);
+        }
+      }
+    }
+
+    // 換下一個資源站並直接搜尋目前影片
+    function switchSiteAndSearchCurrent() {
+      if (!state.currentVod || !state.currentVod.vod_name) return;
+      const curIdx = API_SOURCES.findIndex(s => s.id === state.apiId);
+      const nextSource = API_SOURCES[(curIdx + 1) % API_SOURCES.length];
+      switchApiSourceById(nextSource.id, false);
+      const kw = state.currentVod.vod_name;
+      dom.searchInput.value = kw;
+      state.activeTab = 'search';
+      state.searchKeyword = kw;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      showToast(`🔄 已切換至「${nextSource.name}」搜尋此片`, 2200);
+      loadSearchPage(kw, 1, false);
+    }
+
+    /* =========================================================================
+       解析 MacCMS 播放來源與集數（嚴格排除 iframe，優先排序 m3u8）
+       ========================================================================= */
+    function parseVodSources(vod) {
+      const rawFrom = (vod.vod_play_from || '').split('$$$');
+      const rawUrls = (vod.vod_play_url || '').split('$$$');
+      const sources = [];
+
+      rawUrls.forEach((groupStr, idx) => {
+        if (!groupStr || !groupStr.trim()) return;
+        const sourceName = (rawFrom[idx] || `線路 ${idx + 1}`).trim();
+        const episodes = [];
+
+        groupStr.split('#').forEach((item, epIdx) => {
+          const trimmed = item.trim();
+          if (!trimmed) return;
+          const parts = trimmed.split('$');
+          let epName = '';
+          let epUrl = '';
+          if (parts.length >= 2) {
+            epName = parts[0].trim() || `第${epIdx + 1}集`;
+            epUrl = parts.slice(1).join('$').trim();
+          } else {
+            epName = `正片 ${epIdx + 1}`;
+            epUrl = parts[0].trim();
+          }
+          if (epUrl) {
+            episodes.push({ name: epName, url: epUrl });
+          }
+        });
+
+        if (episodes.length > 0) {
+          const isM3u8 = episodes.some(ep => /\.m3u8(\?|$)/i.test(ep.url)) || /m3u8/i.test(sourceName);
+          sources.push({ name: sourceName, isM3u8, episodes });
+        }
+      });
+
+      sources.sort((a, b) => Number(b.isM3u8) - Number(a.isM3u8));
+      return sources;
+    }
+
+    /* =========================================================================
+       播放器控制（hls.js + 斷點續播 + 自動跳片頭 + 手機手勢）
+       ========================================================================= */
+    function destroyHls() {
+      if (state.hlsInstance) {
+        state.hlsInstance.destroy();
+        state.hlsInstance = null;
+      }
+      dom.video.pause();
+      dom.video.onloadedmetadata = null;
+      dom.video.onerror = null;
+      dom.video.removeAttribute('src');
+      dom.video.load();
+    }
+
+    function showPlayerOverlay(mode, message = '') {
+      dom.playerIdle.classList.toggle('hidden', mode !== 'idle');
+      dom.playerLoading.classList.toggle('hidden', mode !== 'loading');
+      dom.playerError.classList.toggle('hidden', mode !== 'error');
+      dom.gestureLayer.classList.toggle('hidden', mode !== 'none');
+
+      if (mode === 'loading' && message) {
+        dom.playerLoadingText.textContent = message;
+      }
+      if (mode === 'error') {
+        dom.playerErrorMsg.textContent = message;
+        const hasAltSource = state.sources.length > 1;
+        dom.btnSwitchSourceOverlay.classList.toggle('hidden', !hasAltSource);
+      }
+    }
+
+    function applyPlaybackRate(rate, notify = false) {
+      state.playbackRate = rate;
+      dom.video.playbackRate = rate;
+      dom.btnSpeed.textContent = `⚡ ${rate.toFixed(rate % 1 === 0 ? 1 : 2)}x`;
+      try {
+        localStorage.setItem(KEYS.SPEED, String(rate));
+      } catch {}
+      if (notify) showToast(`⚡ 播放速度 ${rate}x`);
+    }
+
+    function seekRelative(deltaSeconds, customLabel = null) {
+      if (!state.currentVod || state.activeEpIndex < 0) return;
+      const cur = dom.video.currentTime || 0;
+      const dur = dom.video.duration;
+      let target = Math.max(0, cur + deltaSeconds);
+      if (isFinite(dur) && dur > 0) {
+        target = Math.min(dur - 0.5, target);
+      }
+      dom.video.currentTime = target;
+      saveCurrentPlaybackTime(true, target);
+      if (customLabel) {
+        showToast(`${customLabel} (${formatTime(target)})`);
+      } else {
+        const sign = deltaSeconds > 0 ? `+${deltaSeconds}` : `${deltaSeconds}`;
+        const icon = deltaSeconds > 0 ? '⏩' : '⏪';
+        showToast(`${icon} ${sign} 秒 (${formatTime(target)})`);
+      }
+    }
+
+    function toggleFullscreen() {
+      if (typeof dom.video.webkitEnterFullscreen === 'function' && !document.fullscreenElement) {
+        try {
+          dom.video.webkitEnterFullscreen();
+          return;
+        } catch {}
+      }
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } else {
+        const target = dom.video;
+        if (target.requestFullscreen) target.requestFullscreen();
+        else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+      }
+    }
+
+    function playEpisode(sourceIndex, epIndex, options = {}) {
+      const { fromStart = false, ignoreAutoSkip = false } = options;
+      const source = state.sources[sourceIndex];
+      if (!source || !source.episodes[epIndex]) {
+        showPlayerOverlay('error', '找不到對應的集數網址，請嘗試切換其他線路或資源站。');
+        return;
+      }
+
+      if (state.activeEpIndex >= 0 && state.activeEpIndex !== epIndex) {
+        saveCurrentPlaybackTime(true);
+      }
+
+      state.activeSourceIndex = sourceIndex;
+      state.activeEpIndex = epIndex;
+      const ep = source.episodes[epIndex];
+
+      // 決定起始秒數：優先斷點續播，其次自動跳片頭
+      const savedSec = fromStart ? 0 : getSavedEpTime(state.currentVod.vod_id, epIndex, state.currentVod.vod_name);
+      const opSkipSec = ignoreAutoSkip ? 0 : getOpSkipSec(state.currentVod);
+
+      let startSec = 0;
+      let startReason = '';
+      if (savedSec >= 5) {
+        startSec = savedSec;
+        startReason = 'resume';
+      } else if (opSkipSec > 0) {
+        startSec = opSkipSec;
+        startReason = 'opskip';
+      }
+
+      saveVodHistory(state.currentVod, sourceIndex, epIndex, ep.name, source.episodes.length);
+      if (fromStart) {
+        saveCurrentPlaybackTime(true, 0);
+      }
+
+      dom.quickBar.classList.add('active');
+      updateNowPlayingUI();
+      refreshCardWatchedBadges();
+
+      destroyHls();
+      const loadText = startReason === 'resume'
+        ? `正在載入「${ep.name}」，將從 ${formatTime(startSec)} 續播...`
+        : startReason === 'opskip'
+          ? `正在載入「${ep.name}」，將自動跳過片頭 (${formatTime(startSec)})...`
+          : `正在載入「${ep.name}」(${source.name})...`;
+      showPlayerOverlay('loading', loadText);
+
+      const url = ep.url;
+      const isM3u8 = /\.m3u8(\?|$)/i.test(url);
+      const isDirectVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(url);
+
+      if (!isM3u8 && !isDirectVideo) {
+        showPlayerOverlay(
+          'error',
+          `此線路「${source.name}」提供的是非 m3u8 串流連結（可能是網頁播放器）。為防止彈窗與廣告腳本，播放器已拒絕載入。請點擊「換一條線路」或「換站搜尋此片」。`
+        );
+        return;
+      }
+
+      const startPlaybackWithSeek = (needManualSeek) => {
+        applyPlaybackRate(state.playbackRate, false);
+        if (needManualSeek && startSec > 0) {
+          const dur = dom.video.duration;
+          if (!isFinite(dur) || startSec < dur - 8) {
+            dom.video.currentTime = startSec;
+          }
+        }
+        showPlayerOverlay('none');
+        if (startReason === 'resume') {
+          showToast(`▶ 已從 ${formatTime(startSec)} 續播`, 2600);
+        } else if (startReason === 'opskip') {
+          showToast(`⏭ 已自動跳過片頭 (${formatTime(startSec)})`, 2600);
+        }
+        dom.video.play().catch(() => {
+          showPlayerOverlay('none');
+        });
+      };
+
+      if (isM3u8) {
+        if (window.Hls && Hls.isSupported()) {
+          const hls = new Hls({
+            enableWorker: true,
+            lowLatencyMode: false,
+            startPosition: startSec > 0 ? startSec : -1,
+            manifestLoadingTimeOut: 15000,
+            levelLoadingTimeOut: 15000,
+            fragLoadingTimeOut: 20000
+          });
+          state.hlsInstance = hls;
+
+          hls.loadSource(url);
+          hls.attachMedia(dom.video);
+
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            startPlaybackWithSeek(false);
+          });
+
+          hls.on(Hls.Events.ERROR, (event, data) => {
+            if (!data.fatal) return;
+            let reason = `錯誤類型：${data.type} / ${data.details}`;
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+              reason = `串流網路連線失敗（${data.details}），可能是該線路已失效或有跨網域（CORS）限制。`;
+            } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+              reason = `影片解碼失敗（${data.details}），串流格式可能受損或瀏覽器不支援。`;
+            }
+            destroyHls();
+            showPlayerOverlay('error', reason);
+          });
+        } else if (dom.video.canPlayType('application/vnd.apple.mpegurl')) {
+          dom.video.src = url;
+          dom.video.onloadedmetadata = () => startPlaybackWithSeek(true);
+          dom.video.onerror = () => {
+            showPlayerOverlay('error', '瀏覽器原生 HLS 無法播放此 m3u8 串流，請嘗試重試、換線路或換站搜尋。');
+          };
+        } else {
+          showPlayerOverlay('error', '您的瀏覽器不支援 HLS (m3u8) 播放。');
+        }
+      } else {
+        dom.video.src = url;
+        dom.video.onloadedmetadata = () => startPlaybackWithSeek(true);
+        dom.video.onerror = () => {
+          showPlayerOverlay('error', '無法載入此影片檔案，請檢查網路或換線路。');
+        };
+      }
+    }
+
+    function switchToNextSource() {
+      if (state.sources.length <= 1) return;
+      saveCurrentPlaybackTime(true);
+      const nextSourceIndex = (state.activeSourceIndex + 1) % state.sources.length;
+      const nextSource = state.sources[nextSourceIndex];
+      const targetEpIndex = Math.min(
+        Math.max(0, state.activeEpIndex),
+        nextSource.episodes.length - 1
+      );
+      playEpisode(nextSourceIndex, targetEpIndex);
+    }
+
+    function selectVod(vod, autoPlay = false) {
+      saveCurrentPlaybackTime(true);
+      state.currentVod = vod;
+      state.sources = parseVodSources(vod);
+
+      document.querySelectorAll('.card').forEach(el => {
+        el.classList.toggle('selected', String(el.dataset.vodId) === String(vod.vod_id));
+      });
+
+      dom.nowPlayingPanel.classList.add('active');
+      dom.vodDescBox.classList.add('hidden');
+      updateTrackButtonUI();
+
+      // 填入劇情簡介
+      const descMetaParts = [];
+      if (vod.vod_area) descMetaParts.push(`地區：${vod.vod_area}`);
+      if (vod.vod_director) descMetaParts.push(`導演：${vod.vod_director}`);
+      if (vod.vod_actor) descMetaParts.push(`演員：${vod.vod_actor}`);
+      dom.vodDescMeta.textContent = descMetaParts.join(' ｜ ');
+      dom.vodDescContent.textContent = stripHtml(vod.vod_content || vod.vod_blurb) || '暫無劇情簡介。';
+
+      // 套用該片專屬的自動跳片頭秒數
+      dom.opSkipSelect.value = String(getOpSkipSec(vod));
+
+      if (state.sources.length === 0) {
+        state.activeSourceIndex = 0;
+        state.activeEpIndex = -1;
+        dom.quickBar.classList.remove('active');
+        updateNowPlayingUI();
+        showPlayerOverlay('error', '此影片沒有可解析的播放網址（vod_play_url 為空），請嘗試「換站搜尋此片」。');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const hist = getVodHistory(vod.vod_id, vod.vod_name);
+      let initSourceIdx = 0;
+      let initEpIdx = 0;
+
+      if (hist && state.sources[hist.sourceIndex]) {
+        initSourceIdx = hist.sourceIndex;
+        initEpIdx = Math.min(hist.epIndex, state.sources[initSourceIdx].episodes.length - 1);
+      } else if (hist) {
+        initEpIdx = Math.min(hist.epIndex, state.sources[0].episodes.length - 1);
+      }
+
+      state.activeSourceIndex = initSourceIdx;
+      state.activeEpIndex = autoPlay ? initEpIdx : -1;
+
+      updateNowPlayingUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (autoPlay) {
+        playEpisode(initSourceIdx, initEpIdx);
+      } else {
+        dom.quickBar.classList.remove('active');
+        destroyHls();
+        showPlayerOverlay('idle');
+      }
+    }
+
+    function updateNowPlayingUI() {
+      const vod = state.currentVod;
+      if (!vod) return;
+
+      const source = state.sources[state.activeSourceIndex];
+      const hist = getVodHistory(vod.vod_id, vod.vod_name);
+
+      dom.npTitle.textContent = vod.vod_name || '未命名影片';
+      const metaParts = [];
+      if (vod.vod_year) metaParts.push(vod.vod_year);
+      if (vod.vod_score && Number(vod.vod_score) > 0) metaParts.push(`★ ${vod.vod_score}`);
+      if (vod.vod_remarks) metaParts.push(vod.vod_remarks);
+      dom.npInfoText.textContent = metaParts.join(' · ');
+
+      if (source && state.activeEpIndex >= 0 && source.episodes[state.activeEpIndex]) {
+        dom.npCurrentEp.textContent = `播放中：${source.episodes[state.activeEpIndex].name}`;
+      } else {
+        dom.npCurrentEp.textContent = '請選擇下方集數播放';
+      }
+
+      // 續播上次進度按鈕
+      const showResumeBtn = Boolean(hist && state.activeEpIndex < 0 && source && source.episodes[hist.epIndex]);
+      dom.btnResumeLast.classList.toggle('hidden', !showResumeBtn);
+      if (showResumeBtn) {
+        const savedSec = getSavedEpTime(vod.vod_id, hist.epIndex, vod.vod_name);
+        dom.btnResumeLast.textContent = savedSec >= 5
+          ? `▶ 續播 ${hist.epName} (${formatTime(savedSec)})`
+          : `▶ 續看 ${hist.epName}`;
+      }
+
+      const totalEps = source ? source.episodes.length : 0;
+      dom.btnPrevEp.disabled = !(state.activeEpIndex > 0);
+      dom.btnNextEp.disabled = !(state.activeEpIndex >= 0 && state.activeEpIndex < totalEps - 1);
+
+      const hasMultiSources = state.sources.length > 1;
+      dom.btnSwitchSourceBar.classList.toggle('hidden', !hasMultiSources);
+      dom.sourceBar.classList.toggle('hidden', state.sources.length === 0);
+      dom.sourceBar.innerHTML = '<span>線路：</span>';
+      state.sources.forEach((src, idx) => {
+        const chip = document.createElement('button');
+        chip.className = 'source-chip' + (idx === state.activeSourceIndex ? ' active' : '');
+        chip.textContent = `${src.name}${src.isM3u8 ? ' (m3u8)' : ''}`;
+        chip.onclick = () => {
+          const targetEp = Math.min(Math.max(0, state.activeEpIndex), src.episodes.length - 1);
+          playEpisode(idx, targetEp);
+        };
+        dom.sourceBar.appendChild(chip);
+      });
+
+      // 排序按鈕與上次觀看提示
+      dom.btnSortEp.textContent = state.epDesc ? '⇅ 倒序（最新在前）' : '⇅ 正序（從第1集）';
+      dom.epCountLabel.textContent = `集數清單（共 ${totalEps} 集）`;
+      if (hist) {
+        const savedSec = getSavedEpTime(vod.vod_id, hist.epIndex, vod.vod_name);
+        dom.lastWatchedHint.textContent = savedSec >= 5
+          ? `上次看到：${hist.epName} (${formatTime(savedSec)})`
+          : `上次看到：${hist.epName}`;
+      } else {
+        dom.lastWatchedHint.textContent = '';
+      }
+
+      // 渲染集數按鈕（支援倒序 / 正序）
+      dom.episodeGrid.innerHTML = '';
+      if (!source) return;
+
+      const indices = source.episodes.map((_, i) => i);
+      if (state.epDesc) indices.reverse();
+
+      const frag = document.createDocumentFragment();
+      indices.forEach(idx => {
+        const ep = source.episodes[idx];
+        const btn = document.createElement('button');
+        btn.className = 'ep-btn';
+        if (idx === state.activeEpIndex) btn.classList.add('active');
+        if (hist && hist.epIndex === idx) btn.classList.add('last-watched');
+        btn.textContent = ep.name;
+        const epSec = getSavedEpTime(vod.vod_id, idx, vod.vod_name);
+        btn.title = epSec >= 5 ? `${ep.name}（上次看到 ${formatTime(epSec)}）` : ep.name;
+        btn.onclick = () => playEpisode(state.activeSourceIndex, idx);
+        frag.appendChild(btn);
+      });
+      dom.episodeGrid.appendChild(frag);
+    }
+
+    /* =========================================================================
+       手機觸控手勢（雙擊左右 ±10 秒、長按 2.0x 倍速、單擊播放/暫停）
+       ========================================================================= */
+    function initGestureControls() {
+      let lastTapTime = 0;
+      let lastTapSide = '';
+      let singleTapTimer = null;
+      let longPressTimer = null;
+      let isLongPressing = false;
+      let startX = 0;
+      let startY = 0;
+
+      const clearLongPress = () => {
+        if (longPressTimer) {
+          clearTimeout(longPressTimer);
+          longPressTimer = null;
+        }
+        if (isLongPressing) {
+          isLongPressing = false;
+          dom.video.playbackRate = state.playbackRate;
+          hideToast();
+        }
+      };
+
+      dom.gestureLayer.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        startX = touch.clientX;
+        startY = touch.clientY;
+        isLongPressing = false;
+
+        longPressTimer = setTimeout(() => {
+          if (!dom.video.paused) {
+            isLongPressing = true;
+            dom.video.playbackRate = 2.0;
+            showToast('⚡ 2.0x 快進中...（放開恢復）', 0);
+          }
+        }, 380);
+      }, { passive: true });
+
+      dom.gestureLayer.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1) return;
+        const dx = Math.abs(e.touches[0].clientX - startX);
+        const dy = Math.abs(e.touches[0].clientY - startY);
+        if (dx > 18 || dy > 18) {
+          if (!isLongPressing && longPressTimer) {
+            clearTimeout(longPressTimer);
+            longPressTimer = null;
+          }
+        }
+      }, { passive: true });
+
+      dom.gestureLayer.addEventListener('touchend', (e) => {
+        if (isLongPressing) {
+          clearLongPress();
+          e.preventDefault();
+          return;
+        }
+        if (longPressTimer) {
+          clearTimeout(longPressTimer);
+          longPressTimer = null;
+        }
+
+        const touch = e.changedTouches[0];
+        const rect = dom.gestureLayer.getBoundingClientRect();
+        const relX = (touch.clientX - rect.left) / rect.width;
+        const side = relX < 0.38 ? 'left' : (relX > 0.62 ? 'right' : 'center');
+        const now = Date.now();
+
+        if (now - lastTapTime < 300 && side === lastTapSide && side !== 'center') {
+          if (singleTapTimer) clearTimeout(singleTapTimer);
+          lastTapTime = 0;
+          e.preventDefault();
+          seekRelative(side === 'left' ? -10 : 10);
+        } else {
+          lastTapTime = now;
+          lastTapSide = side;
+          singleTapTimer = setTimeout(() => {
+            if (dom.video.paused) {
+              dom.video.play().catch(() => {});
+              showToast('▶ 播放', 900);
+            } else {
+              dom.video.pause();
+              showToast('⏸ 暫停', 900);
+            }
+          }, 300);
+        }
+      });
+
+      dom.gestureLayer.addEventListener('touchcancel', clearLongPress);
+
+      // 桌面滑鼠點擊播放/暫停，雙擊全螢幕
+      let clickTimer = null;
+      dom.gestureLayer.addEventListener('click', (e) => {
+        if (e.pointerType === 'touch') return;
+        if (clickTimer) {
+          clearTimeout(clickTimer);
+          clickTimer = null;
+          return;
+        }
+        clickTimer = setTimeout(() => {
+          clickTimer = null;
+          if (dom.video.paused) {
+            dom.video.play().catch(() => {});
+          } else {
+            dom.video.pause();
+          }
+        }, 220);
+      });
+
+      dom.gestureLayer.addEventListener('dblclick', () => {
+        if (clickTimer) {
+          clearTimeout(clickTimer);
+          clickTimer = null;
+        }
+        toggleFullscreen();
+      });
+    }
+
+    /* =========================================================================
+       繼續觀看獨立區塊渲染與點擊續播
+       ========================================================================= */
+    function renderContinueWatching() {
+      const history = loadHistory();
+      const entries = Object.entries(history)
+        .filter(([, item]) => item && item.vodName)
+        .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0))
+        .slice(0, 12);
+
+      dom.continueWatchingSection.classList.toggle('hidden', entries.length === 0);
+      if (entries.length === 0) return;
+
+      dom.continueWatchingRail.innerHTML = '';
+      const frag = document.createDocumentFragment();
+
+      entries.forEach(([key, item]) => {
+        const card = document.createElement('div');
+        card.className = 'cw-card';
+        const sec = getSavedEpTime(key, item.epIndex, item.vodName);
+        const pct = (item.duration && item.duration > 0 && sec > 0)
+          ? Math.min(100, Math.round((sec / item.duration) * 100))
+          : 0;
+
+        card.innerHTML = `
+          <div class="cw-thumb">
+            <img src="${item.vodPic || FALLBACK_POSTER}" alt="${escapeHtml(item.vodName)}" loading="lazy" referrerpolicy="no-referrer" />
+            <button class="cw-remove" title="從紀錄移除">&times;</button>
+            ${pct > 0 ? `<div class="cw-progress-track"><div class="cw-progress-fill" style="width:${pct}%"></div></div>` : ''}
+          </div>
+          <div class="cw-body">
+            <div class="cw-title">${escapeHtml(item.vodName)}</div>
+            <div class="cw-sub">${escapeHtml(item.epName || '繼續播放')}${sec >= 5 ? ` · ${formatTime(sec)}` : ''}</div>
+          </div>
+        `;
+
+        const img = card.querySelector('img');
+        img.onerror = () => { img.src = FALLBACK_POSTER; };
+
+        card.querySelector('.cw-remove').onclick = (e) => {
+          e.stopPropagation();
+          removeHistoryItem(key);
+        };
+
+        card.onclick = () => resumeFromContinueWatching(key, item);
+        frag.appendChild(card);
+      });
+
+      dom.continueWatchingRail.appendChild(frag);
+    }
+
+    async function resumeFromContinueWatching(vodIdKey, item) {
+      // 若剛好在目前片單中，直接播放
+      const localMatch = state.items.find(v => String(v.vod_id) === String(vodIdKey));
+      if (localMatch) {
+        selectVod(localMatch, true);
+        return;
+      }
+
+      // 否則切換到當時的片源並直接用 ids 查詢單筆詳情
+      const targetApi = API_SOURCES.find(s => s.id === item.apiId);
+      if (targetApi && targetApi.id !== state.apiId) {
+        switchApiSourceById(targetApi.id, false);
+      }
+
+      dom.nowPlayingPanel.classList.add('active');
+      showPlayerOverlay('loading', `正在取得「${item.vodName}」播放資訊...`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      try {
+        const data = await fetchApiJson(`/api.php/provide/vod/?ac=detail&ids=${encodeURIComponent(vodIdKey)}`);
+        let vod = Array.isArray(data.list) && data.list[0] ? data.list[0] : null;
+        if (!vod && item.vodName) {
+          const sData = await fetchApiJson(`/api.php/provide/vod/?ac=detail&wd=${encodeURIComponent(toSimplified(item.vodName))}`);
+          vod = Array.isArray(sData.list) && sData.list[0] ? sData.list[0] : null;
+        }
+        if (vod) {
+          selectVod(vod, true);
+        } else {
+          showPlayerOverlay('error', `在目前資源站找不到「${item.vodName}」，請嘗試切換上方片源後搜尋。`);
+        }
+      } catch (err) {
+        showPlayerOverlay('error', `無法載入「${item.vodName}」：${err.message}`);
+      }
+    }
+
+    /* =========================================================================
+       片單渲染、海報卡片牆與未看集數計算
+       ========================================================================= */
+    function setListState({ loading = false, loadingText = '載入中...', error = '', retryFn = null }) {
+      dom.listLoading.classList.toggle('hidden', !loading);
+      if (loading) dom.listLoadingText.textContent = loadingText;
+
+      dom.listError.classList.toggle('hidden', !error);
+      if (error) dom.listErrorMsg.textContent = error;
+      state.lastRetryFn = retryFn;
+    }
+
+    function formatCardHistoryBadge(hist, vodId, vodName) {
+      if (!hist) return '';
+      const sec = getSavedEpTime(vodId, hist.epIndex, vodName);
+      return sec >= 5 ? `${hist.epName} ${formatTime(sec)}` : `看到 ${hist.epName}`;
+    }
+
+    function computeUnreadCount(vod, hist) {
+      if (!hist || typeof hist.epIndex !== 'number') return 0;
+      const parsed = parseVodSources(vod);
+      const total = parsed[0] ? parsed[0].episodes.length : 0;
+      if (total <= 1) return 0;
+      const unread = total - 1 - hist.epIndex;
+      return unread > 0 ? unread : 0;
+    }
+
+    function createPosterCard(vod, directPlay = false) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.dataset.vodId = vod.vod_id;
+      card.dataset.vodName = vod.vod_name || '';
+      if (state.currentVod && String(state.currentVod.vod_id) === String(vod.vod_id)) {
+        card.classList.add('selected');
+      }
+
+      const hist = getVodHistory(vod.vod_id, vod.vod_name);
+      const histText = formatCardHistoryBadge(hist, vod.vod_id, vod.vod_name);
+      const unread = computeUnreadCount(vod, hist);
+      const score = vod.vod_score && Number(vod.vod_score) > 0 ? Number(vod.vod_score).toFixed(1) : '';
+      const year = vod.vod_year && vod.vod_year !== '0' ? vod.vod_year : '';
+      const remarks = vod.vod_remarks || '';
+
+      card.innerHTML = `
+        <div class="poster-wrap">
+          <img src="${vod.vod_pic || FALLBACK_POSTER}" alt="${escapeHtml(vod.vod_name)}" loading="lazy" referrerpolicy="no-referrer" />
+          ${score ? `<span class="badge-top-left">★ ${score}</span>` : ''}
+          ${unread > 0 ? `<span class="badge-unread ${score ? '' : 'top-slot'}">未看 ${unread} 集</span>` : ''}
+          ${histText ? `<span class="badge-top-right">${escapeHtml(histText)}</span>` : ''}
+          ${remarks ? `<div class="badge-bottom">${escapeHtml(remarks)}</div>` : ''}
+        </div>
+        <div class="card-body">
+          <div class="card-title">${escapeHtml(vod.vod_name)}</div>
+          <div class="card-meta">
+            <span>${year || '年份未知'}</span>
+            <span>${vod.type_name ? escapeHtml(vod.type_name) : ''}</span>
+          </div>
+        </div>
+      `;
+
+      const img = card.querySelector('img');
+      img.onerror = () => { img.src = FALLBACK_POSTER; };
+
+      card.onclick = () => selectVod(vod, directPlay);
+      return card;
+    }
+
+    function refreshCardWatchedBadges() {
+      document.querySelectorAll('.card').forEach(card => {
+        const vodId = card.dataset.vodId;
+        const vodName = card.dataset.vodName;
+        const hist = getVodHistory(vodId, vodName);
+        const wrap = card.querySelector('.poster-wrap');
+        if (!wrap) return;
+
+        // 更新右上角已看標籤
+        let badge = wrap.querySelector('.badge-top-right');
+        if (hist) {
+          if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'badge-top-right';
+            wrap.appendChild(badge);
+          }
+          badge.textContent = formatCardHistoryBadge(hist, vodId, vodName);
+        } else if (badge) {
+          badge.remove();
+        }
+
+        // 更新左上角未看集數提醒
+        const vodObj = state.items.find(v => String(v.vod_id) === String(vodId));
+        const unread = vodObj ? computeUnreadCount(vodObj, hist) : 0;
+        let unreadBadge = wrap.querySelector('.badge-unread');
+        if (unread > 0) {
+          if (!unreadBadge) {
+            unreadBadge = document.createElement('span');
+            unreadBadge.className = 'badge-unread' + (wrap.querySelector('.badge-top-left') ? '' : ' top-slot');
+            wrap.appendChild(unreadBadge);
+          }
+          unreadBadge.textContent = `未看 ${unread} 集`;
+        } else if (unreadBadge) {
+          unreadBadge.remove();
+        }
+      });
+    }
+
+    function renderCards(list, append = false, directPlay = false) {
+      if (!append) dom.posterGrid.innerHTML = '';
+      if (!list || list.length === 0) {
+        if (!append) {
+          dom.posterGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding:40px; color:var(--text-secondary);">沒有找到相關影片</div>`;
+        }
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      list.forEach(vod => frag.appendChild(createPosterCard(vod, directPlay)));
+      dom.posterGrid.appendChild(frag);
+    }
+
+    /* =========================================================================
+       各分頁載入邏輯
+       ========================================================================= */
+    function renderSubCategories() {
+      dom.subCategories.innerHTML = '';
+
+      if (state.activeTab === 'donghua') {
+        const chips = [
+          { label: `我的追番 (${state.trackedList.length}部)`, mode: 'tracked' },
+          { label: '全部動漫', mode: 'all' }
+        ];
+        chips.forEach(c => {
+          const btn = document.createElement('button');
+          btn.className = 'cat-chip' + (state.donghuaMode === c.mode ? ' active' : '');
+          btn.textContent = c.label;
+          btn.onclick = () => {
+            state.donghuaMode = c.mode;
+            renderSubCategories();
+            if (c.mode === 'tracked') {
+              loadTrackedDonghua();
+            } else {
+              loadCategoryPage(resolveCategoryId(ANIME_CATEGORY_KEYWORDS, ANIME_FALLBACK_ID), '全部動漫', 1, false, false);
+            }
+          };
+          dom.subCategories.appendChild(btn);
+        });
+      } else if (state.activeTab === 'movie') {
+        MOVIE_CATEGORIES.forEach((cat, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'cat-chip' + (state.activeSubCatIndex === idx ? ' active' : '');
+          btn.textContent = cat.label;
+          btn.onclick = () => {
+            state.activeSubCatIndex = idx;
+            renderSubCategories();
+            const typeId = resolveCategoryId(cat.keywords, cat.fallbackId);
+            loadCategoryPage(typeId, `電影專區 · ${cat.label}`, 1, false, true);
+          };
+          dom.subCategories.appendChild(btn);
+        });
+      } else if (state.activeTab === 'tv') {
+        TV_CATEGORIES.forEach((cat, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'cat-chip' + (state.activeSubCatIndex === idx ? ' active' : '');
+          btn.textContent = cat.label;
+          btn.onclick = () => {
+            state.activeSubCatIndex = idx;
+            renderSubCategories();
+            const typeId = resolveCategoryId(cat.keywords, cat.fallbackId);
+            loadCategoryPage(typeId, `電視劇專區 · ${cat.label}`, 1, false, false);
+          };
+          dom.subCategories.appendChild(btn);
+        });
+      }
+    }
+
+    async function loadTrackedDonghua() {
+      dom.posterGrid.innerHTML = '';
+      dom.loadMoreWrap.classList.add('hidden');
+      dom.sectionTitle.textContent = '動漫 · 我的追番清單';
+
+      if (state.trackedList.length === 0) {
+        dom.sectionCount.textContent = '0 部';
+        setListState({ loading: false });
+        dom.posterGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding:40px; color:var(--text-secondary);">追番清單是空的，搜尋動漫後點擊「☆ 加入追番」即可新增。</div>`;
+        return;
+      }
+
+      dom.sectionCount.textContent = `載入中 (0/${state.trackedList.length})`;
+      setListState({ loading: true, loadingText: '正在逐部查詢最新集數...' });
+
+      let completed = 0;
+      let failedCount = 0;
+      const results = [];
+
+      const tasks = state.trackedList.map(async (title) => {
+        const simplified = toSimplified(title);
+        try {
+          const data = await fetchApiJson(`/api.php/provide/vod/?ac=detail&wd=${encodeURIComponent(simplified)}`);
+          const list = Array.isArray(data.list) ? data.list : [];
+          if (list.length > 0) {
+            const exact = list.find(v => v.vod_name === simplified && /动漫|动画/.test(v.type_name || ''))
+              || list.find(v => v.vod_name === simplified)
+              || list.find(v => (v.vod_name || '').includes(simplified) && /动漫|动画/.test(v.type_name || ''))
+              || list[0];
+
+            if (!exact.vod_remarks && exact.vod_play_url) {
+              const parsed = parseVodSources(exact);
+              if (parsed[0] && parsed[0].episodes.length) {
+                exact.vod_remarks = `共 ${parsed[0].episodes.length} 集`;
+              }
+            }
+            return exact;
+          }
+          return null;
+        } catch (err) {
+          failedCount++;
+          return null;
+        } finally {
+          completed++;
+          dom.sectionCount.textContent = `已查詢 ${completed}/${state.trackedList.length}`;
+        }
+      });
+
+      const fetched = await Promise.all(tasks);
+      fetched.forEach(item => { if (item) results.push(item); });
+
+      setListState({ loading: false });
+
+      if (results.length === 0 && failedCount > 0) {
+        setListState({
+          error: '無法連線至 API 取得追番資料，可能是目前片源或 CORS 代理無回應，請切換上方片源或代理後重試。',
+          retryFn: loadTrackedDonghua
+        });
+        return;
+      }
+
+      state.items = results;
+      dom.sectionCount.textContent = `共找到 ${results.length} / ${state.trackedList.length} 部`;
+      renderCards(results, false, false);
+    }
+
+    async function loadCategoryPage(typeId, titleLabel, page = 1, append = false, directPlay = false) {
+      if (!append) {
+        dom.posterGrid.innerHTML = '';
+        dom.loadMoreWrap.classList.add('hidden');
+        setListState({ loading: true, loadingText: `正在載入 ${titleLabel}...` });
+      } else {
+        dom.btnLoadMore.disabled = true;
+        dom.btnLoadMore.textContent = '載入中...';
+      }
+
+      dom.sectionTitle.textContent = titleLabel;
+
+      try {
+        const data = await fetchApiJson(`/api.php/provide/vod/?ac=detail&t=${encodeURIComponent(typeId)}&pg=${page}`);
+        const list = Array.isArray(data.list) ? data.list : [];
+        state.page = Number(data.page || page);
+        state.pageCount = Number(data.pagecount || 1);
+        state.items = append ? state.items.concat(list) : list;
+
+        setListState({ loading: false });
+        dom.sectionCount.textContent = `第 ${state.page} / ${state.pageCount} 頁（共 ${data.total || state.items.length} 部）`;
+        renderCards(list, append, directPlay);
+
+        const hasMore = state.page < state.pageCount;
+        dom.loadMoreWrap.classList.toggle('hidden', !hasMore);
+        dom.btnLoadMore.disabled = false;
+        dom.btnLoadMore.textContent = '載入更多';
+        dom.btnLoadMore.onclick = () => loadCategoryPage(typeId, titleLabel, state.page + 1, true, directPlay);
+      } catch (err) {
+        setListState({
+          loading: false,
+          error: `載入分類失敗：${err.message}`,
+          retryFn: () => loadCategoryPage(typeId, titleLabel, page, append, directPlay)
+        });
+        dom.btnLoadMore.disabled = false;
+        dom.btnLoadMore.textContent = '載入更多';
+      }
+    }
+
+    async function loadSearchPage(keyword, page = 1, append = false) {
+      const simplified = toSimplified(keyword.trim());
+      if (!simplified) return;
+
+      if (!append) {
+        dom.posterGrid.innerHTML = '';
+        dom.loadMoreWrap.classList.add('hidden');
+        dom.subCategories.innerHTML = '';
+        setListState({ loading: true, loadingText: `正在搜尋「${keyword}」（簡體：${simplified}）...` });
+      } else {
+        dom.btnLoadMore.disabled = true;
+        dom.btnLoadMore.textContent = '載入中...';
+      }
+
+      const curSourceName = (API_SOURCES.find(s => s.id === state.apiId) || {}).name || '';
+      dom.sectionTitle.textContent = `[${curSourceName}] 搜尋：「${keyword}」${keyword !== simplified ? `（簡體：${simplified}）` : ''}`;
+
+      try {
+        const data = await fetchApiJson(`/api.php/provide/vod/?ac=detail&wd=${encodeURIComponent(simplified)}&pg=${page}`);
+        const list = Array.isArray(data.list) ? data.list : [];
+        state.page = Number(data.page || page);
+        state.pageCount = Number(data.pagecount || 1);
+        state.items = append ? state.items.concat(list) : list;
+
+        setListState({ loading: false });
+        dom.sectionCount.textContent = `共 ${data.total || state.items.length} 筆結果`;
+        renderCards(list, append, false);
+
+        const hasMore = state.page < state.pageCount;
+        dom.loadMoreWrap.classList.toggle('hidden', !hasMore);
+        dom.btnLoadMore.disabled = false;
+        dom.btnLoadMore.textContent = '載入更多';
+        dom.btnLoadMore.onclick = () => loadSearchPage(keyword, state.page + 1, true);
+      } catch (err) {
+        setListState({
+          loading: false,
+          error: `搜尋失敗：${err.message}`,
+          retryFn: () => loadSearchPage(keyword, page, append)
+        });
+        dom.btnLoadMore.disabled = false;
+        dom.btnLoadMore.textContent = '載入更多';
+      }
+    }
+
+    async function switchTab(tabName) {
+      state.activeTab = tabName;
+      state.activeSubCatIndex = 0;
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      await ensureApiCategories();
+      renderSubCategories();
+
+      if (tabName === 'donghua') {
+        state.donghuaMode = 'tracked';
+        renderSubCategories();
+        loadTrackedDonghua();
+      } else if (tabName === 'movie') {
+        const cat = MOVIE_CATEGORIES[0];
+        loadCategoryPage(resolveCategoryId(cat.keywords, cat.fallbackId), `電影專區 · ${cat.label}`, 1, false, true);
+      } else if (tabName === 'tv') {
+        const cat = TV_CATEGORIES[0];
+        loadCategoryPage(resolveCategoryId(cat.keywords, cat.fallbackId), `電視劇專區 · ${cat.label}`, 1, false, false);
+      }
+    }
+
+    /* =========================================================================
+       電腦鍵盤快捷鍵
+       ========================================================================= */
+    function handleKeydown(e) {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) {
+        return;
+      }
+      if (!dom.syncModal.classList.contains('hidden')) {
+        if (e.key === 'Escape') dom.syncModal.classList.add('hidden');
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!state.currentVod || state.activeEpIndex < 0) return;
+
+      const key = e.key;
+      const lower = key.toLowerCase();
+
+      if (key === ' ' || lower === 'k') {
+        e.preventDefault();
+        if (dom.video.paused) {
+          dom.video.play().catch(() => {});
+          showToast('▶ 播放');
+        } else {
+          dom.video.pause();
+          showToast('⏸ 暫停');
+        }
+      } else if (key === 'ArrowLeft' || lower === 'j') {
+        e.preventDefault();
+        seekRelative(-10);
+      } else if (key === 'ArrowRight' || lower === 'l') {
+        e.preventDefault();
+        seekRelative(10);
+      } else if (lower === 's') {
+        e.preventDefault();
+        seekRelative(90, '⏭ 跳過片頭 +90秒');
+      } else if (key === 'ArrowUp') {
+        e.preventDefault();
+        const vol = Math.min(1, +(dom.video.volume + 0.1).toFixed(2));
+        dom.video.muted = false;
+        dom.video.volume = vol;
+        showToast(`🔊 音量 ${Math.round(vol * 100)}%`);
+      } else if (key === 'ArrowDown') {
+        e.preventDefault();
+        const vol = Math.max(0, +(dom.video.volume - 0.1).toFixed(2));
+        dom.video.volume = vol;
+        showToast(vol === 0 ? '🔇 靜音' : `🔉 音量 ${Math.round(vol * 100)}%`);
+      } else if (lower === 'm') {
+        e.preventDefault();
+        dom.video.muted = !dom.video.muted;
+        showToast(dom.video.muted ? '🔇 已靜音' : `🔊 音量 ${Math.round(dom.video.volume * 100)}%`);
+      } else if (lower === 'f') {
+        e.preventDefault();
+        toggleFullscreen();
+      } else if (lower === 'n') {
+        const src = state.sources[state.activeSourceIndex];
+        if (src && state.activeEpIndex < src.episodes.length - 1) {
+          e.preventDefault();
+          playEpisode(state.activeSourceIndex, state.activeEpIndex + 1);
+          showToast('⏭ 切換至下一集');
+        }
+      } else if (lower === 'p') {
+        if (state.activeEpIndex > 0) {
+          e.preventDefault();
+          playEpisode(state.activeSourceIndex, state.activeEpIndex - 1);
+          showToast('⏮ 切換至上一集');
+        }
+      } else if (key === ']' || key === '>') {
+        e.preventDefault();
+        const idx = SPEED_STEPS.indexOf(state.playbackRate);
+        const nextRate = SPEED_STEPS[Math.min(SPEED_STEPS.length - 1, idx + 1)];
+        applyPlaybackRate(nextRate, true);
+      } else if (key === '[' || key === '<') {
+        e.preventDefault();
+        const idx = SPEED_STEPS.indexOf(state.playbackRate);
+        const prevRate = SPEED_STEPS[Math.max(0, idx - 1)];
+        applyPlaybackRate(prevRate, true);
+      } else if (key === '0') {
+        e.preventDefault();
+        dom.video.currentTime = 0;
+        saveCurrentPlaybackTime(true, 0);
+        showToast('⏮ 從頭播放 (00:00)');
+      }
+    }
+
+    /* =========================================================================
+       初始化與事件綁定
+       ========================================================================= */
+    function initSelectors() {
+      // 多資源站選單
+      dom.apiSelect.innerHTML = '';
+      API_SOURCES.forEach(src => {
+        const opt = document.createElement('option');
+        opt.value = src.id;
+        opt.textContent = src.name;
+        if (src.id === state.apiId) opt.selected = true;
+        dom.apiSelect.appendChild(opt);
+      });
+      dom.apiSelect.onchange = (e) => switchApiSourceById(e.target.value, true);
+
+      // CORS 代理選單
+      dom.proxySelect.innerHTML = '';
+      let matched = false;
+      PROXY_OPTIONS.forEach(opt => {
+        const option = document.createElement('option');
+        option.value = opt.value;
+        option.textContent = opt.label;
+        if (opt.value === state.proxy) {
+          option.selected = true;
+          matched = true;
+        }
+        dom.proxySelect.appendChild(option);
+      });
+      if (!matched) {
+        const customOpt = document.createElement('option');
+        customOpt.value = state.proxy;
+        customOpt.textContent = '自訂代理';
+        customOpt.selected = true;
+        dom.proxySelect.appendChild(customOpt);
+      }
+      dom.proxySelect.onchange = (e) => {
+        state.proxy = e.target.value;
+        localStorage.setItem(KEYS.PROXY, state.proxy);
+        state.categoriesLoaded = false;
+        if (state.activeTab === 'search' && state.searchKeyword) {
+          loadSearchPage(state.searchKeyword, 1, false);
+        } else {
+          switchTab(state.activeTab);
+        }
+      };
+    }
+
+    function bindEvents() {
+      // 分頁與搜尋
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => switchTab(btn.dataset.tab);
+      });
+      dom.brandLogo.onclick = () => switchTab('donghua');
+
+      dom.searchForm.onsubmit = (e) => {
+        e.preventDefault();
+        const kw = dom.searchInput.value.trim();
+        if (!kw) return;
+        dom.searchInput.blur();
+        state.activeTab = 'search';
+        state.searchKeyword = kw;
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        loadSearchPage(kw, 1, false);
+      };
+
+      // 播放器與選集按鈕
+      dom.btnRetryPlay.onclick = () => {
+        if (state.activeEpIndex >= 0) playEpisode(state.activeSourceIndex, state.activeEpIndex);
+      };
+      dom.btnSwitchSourceOverlay.onclick = switchToNextSource;
+      dom.btnSwitchSourceBar.onclick = switchToNextSource;
+      dom.btnSwitchSiteOverlay.onclick = switchSiteAndSearchCurrent;
+      dom.btnSwitchSiteBar.onclick = switchSiteAndSearchCurrent;
+
+      dom.btnTrackToggle.onclick = () => {
+        if (state.currentVod) toggleTrackVod(state.currentVod.vod_name);
+      };
+      dom.btnDescToggle.onclick = () => {
+        dom.vodDescBox.classList.toggle('hidden');
+      };
+
+      dom.opSkipSelect.onchange = (e) => {
+        if (state.currentVod) setOpSkipSec(state.currentVod, e.target.value);
+      };
+
+      dom.btnSortEp.onclick = () => {
+        state.epDesc = !state.epDesc;
+        localStorage.setItem(KEYS.EP_DESC, state.epDesc ? '1' : '0');
+        updateNowPlayingUI();
+        scheduleCloudPush();
+      };
+
+      dom.btnResumeLast.onclick = () => {
+        if (!state.currentVod) return;
+        const hist = getVodHistory(state.currentVod.vod_id, state.currentVod.vod_name);
+        if (!hist) return;
+        const srcIdx = state.sources[hist.sourceIndex] ? hist.sourceIndex : 0;
+        const epIdx = Math.min(hist.epIndex, state.sources[srcIdx].episodes.length - 1);
+        playEpisode(srcIdx, epIdx);
+      };
+
+      dom.btnPrevEp.onclick = () => {
+        if (state.activeEpIndex > 0) playEpisode(state.activeSourceIndex, state.activeEpIndex - 1);
+      };
+      dom.btnNextEp.onclick = () => {
+        const src = state.sources[state.activeSourceIndex];
+        if (src && state.activeEpIndex < src.episodes.length - 1) {
+          playEpisode(state.activeSourceIndex, state.activeEpIndex + 1);
+        }
+      };
+
+      // 快速操控列
+      dom.btnSeekBack.onclick = () => seekRelative(-10);
+      dom.btnSeekFwd.onclick = () => seekRelative(10);
+      dom.btnSkipOp.onclick = () => seekRelative(90, '⏭ 跳過片頭 +90秒');
+      dom.btnSpeed.onclick = () => {
+        const idx = SPEED_STEPS.indexOf(state.playbackRate);
+        const nextRate = SPEED_STEPS[(idx + 1) % SPEED_STEPS.length];
+        applyPlaybackRate(nextRate, true);
+      };
+      dom.btnRestartEp.onclick = () => {
+        if (state.activeEpIndex >= 0) {
+          playEpisode(state.activeSourceIndex, state.activeEpIndex, { fromStart: true, ignoreAutoSkip: true });
+          showToast('⏮ 已從 00:00 重新播放');
+        }
+      };
+      dom.btnFullscreen.onclick = toggleFullscreen;
+      dom.btnToggleShortcuts.onclick = () => dom.shortcutPanel.classList.toggle('hidden');
+
+      // 觀看進度事件
+      dom.video.addEventListener('timeupdate', () => saveCurrentPlaybackTime(false));
+      dom.video.addEventListener('pause', () => {
+        saveCurrentPlaybackTime(true);
+        refreshCardWatchedBadges();
+      });
+      dom.video.addEventListener('seeked', () => saveCurrentPlaybackTime(true));
+      dom.video.addEventListener('ended', () => {
+        saveCurrentPlaybackTime(true, 0);
+        const src = state.sources[state.activeSourceIndex];
+        if (src && state.activeEpIndex >= 0 && state.activeEpIndex < src.episodes.length - 1) {
+          showToast('⏭ 本集播畢，自動播放下一集...', 2000);
+          playEpisode(state.activeSourceIndex, state.activeEpIndex + 1, { fromStart: true });
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') saveCurrentPlaybackTime(true);
+      });
+      window.addEventListener('pagehide', () => saveCurrentPlaybackTime(true));
+      window.addEventListener('beforeunload', () => saveCurrentPlaybackTime(true));
+      document.addEventListener('keydown', handleKeydown);
+
+      // 同步與備份 Modal
+      dom.btnOpenSync.onclick = () => {
+        dom.fbUrlInput.value = state.fbConfig.url || '';
+        dom.fbSyncIdInput.value = state.fbConfig.syncId || '';
+        dom.syncStatusMsg.textContent = '';
+        dom.syncModal.classList.remove('hidden');
+      };
+      dom.btnCloseSync.onclick = () => dom.syncModal.classList.add('hidden');
+      dom.syncModal.onclick = (e) => {
+        if (e.target === dom.syncModal) dom.syncModal.classList.add('hidden');
+      };
+
+      dom.btnFbSyncNow.onclick = () => {
+        const url = dom.fbUrlInput.value.trim();
+        const syncId = dom.fbSyncIdInput.value.trim();
+        if (!url || !syncId) {
+          dom.syncStatusMsg.style.color = '#ff6b6b';
+          dom.syncStatusMsg.textContent = '請填入 Firebase Realtime Database 網址與同步代碼。';
+          return;
+        }
+        state.fbConfig = { url, syncId };
+        writeJson(KEYS.FB_CFG, state.fbConfig);
+        syncWithFirebase(false);
+      };
+
+      dom.btnFbDisconnect.onclick = () => {
+        state.fbConfig = { url: '', syncId: '' };
+        writeJson(KEYS.FB_CFG, state.fbConfig);
+        dom.fbUrlInput.value = '';
+        dom.fbSyncIdInput.value = '';
+        updateSyncIndicator(false);
+        dom.syncStatusMsg.style.color = 'var(--text-secondary)';
+        dom.syncStatusMsg.textContent = '已清除雲端設定（本機資料仍完整保留）。';
+      };
+
+      dom.btnExportJson.onclick = () => {
+        const blob = new Blob([JSON.stringify(buildSyncPayload(), null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `kodi_player_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+
+      dom.btnImportJson.onclick = () => dom.importFileInput.click();
+      dom.importFileInput.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            mergeSyncData(parsed);
+            renderContinueWatching();
+            refreshCardWatchedBadges();
+            if (state.activeTab === 'donghua' && state.donghuaMode === 'tracked') {
+              renderSubCategories();
+              loadTrackedDonghua();
+            }
+            dom.syncStatusMsg.style.color = 'var(--success)';
+            dom.syncStatusMsg.textContent = '✔ 備份匯入完成！';
+          } catch {
+            dom.syncStatusMsg.style.color = '#ff6b6b';
+            dom.syncStatusMsg.textContent = '✘ 檔案格式錯誤，請選擇正確的 JSON 備份檔。';
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      };
+
+      dom.btnResetTracked.onclick = () => {
+        state.trackedList = [...DEFAULT_TRACKED_DONGHUA];
+        writeJson(KEYS.TRACKED, state.trackedList);
+        scheduleCloudPush();
+        renderSubCategories();
+        if (state.activeTab === 'donghua' && state.donghuaMode === 'tracked') {
+          loadTrackedDonghua();
+        }
+        dom.syncStatusMsg.style.color = 'var(--success)';
+        dom.syncStatusMsg.textContent = '✔ 已恢復預設 8 部追番清單。';
+      };
+
+      dom.btnRetryList.onclick = () => {
+        if (typeof state.lastRetryFn === 'function') state.lastRetryFn();
+      };
+    }
+
+    // 啟動
+    (async function init() {
+      initSelectors();
+      applyPlaybackRate(state.playbackRate, false);
+      initGestureControls();
+      bindEvents();
+      renderContinueWatching();
+      if (isFirebaseConfigured()) {
+        await syncWithFirebase(true);
+      }
+      await ensureApiCategories();
+      renderSubCategories();
+      loadTrackedDonghua();
+    })();
+  </script>
+</body>
+</html>
