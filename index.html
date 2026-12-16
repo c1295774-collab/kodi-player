@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Kodi Player v11: m3u8 Ad-Filter & Audio Fix -->
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
@@ -7,7 +8,7 @@
   <meta name="theme-color" content="#141414" />
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAADF0lEQVR42u3bsVEjQRRF0aGrLXCFQxLKPwwlgSNbciEBKFSCgmbuORnszLv60m7tw+FweNsgangECAAEAAIAAYAAQAAgABAACAAEAAIAAYAAQAAgABAACAAEAAIAAYAAYEGz9Ic9XbzwWx2fBGDsYR89vz1GMY2ee57vXmKYhs93nvl/D2EaPuUQpuFTDmEaPuUQhvFTfl/Tg6R8DYbxU36Pw0Oj/D6Hh0X5vQ4PifL7HR4O5fc8PBTK73t4GJTf+/AQKL//YfyUI/BfIkkbxepxBf40AONnlV34CoSvQD79qV4BFwAXwKc/1SvgAuAC+PSnegVcAFwAn/5Ur4ALgAsAAvD1h+DXIBcAFwAEAAJg27bt5Xr2EATQ/gH8cj0LIfBD2AUQgguAr0UCwDUQAEIQAEIQAEIQAEIQAPeEgABcAyEIQAhCEABCEABCEAB+KAsA10AACEEACEEACEEA+KEsAFwDASAEASAEASAEASAEAXBLCAjANRCCAIQgBAEgBAEgBAHgh7IAcA0EgBAEgBAEgBAEgBAEwKchCADXYOchCIB0CNPr5Suvj8+7/bMJgOTwBUB6+H4DkB+/C0B2+AIgPXwBGL6HIADDFwCGLwAMXwAYfo5/BzB+FwDDFwCGLwAMXwAYvgAwfAFg+Dvnr0GN3wXA8AWA4QsAwxcAhi8ADF8AGP7O+WtQ43cBMHwBYPgCwPAFgOELAMMXAIYvAAx/v/w7gPG7ABi+ADB8AWD4fgP8mOOT8bP2jvwIxgUAAYAAQAB+CJP4AewC4AJ4BAjA1yCCX39cAFyAPdWMT38XAFYNwBVgtZ24ALgArgDFT38XABegUDk+/Ze7ACJghT34CoSvQK4A1R2M8h+e9viX+QokAuNPByAC488HIALjzwcgAuPPByAC488HIALjzwcgAuP/DfO/PLzTxZAMP3YBXAPjz18A18DwBSAEwxeAEAxfAEIwfAHc8lLEYPS5AL56WaJojz0VQPmlcjv/JRIBgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAWNY7VJ4oxECnz74AAAAASUVORK5CYII=" />
   <link rel="apple-touch-icon" sizes="192x192" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAADF0lEQVR42u3bsVEjQRRF0aGrLXCFQxLKPwwlgSNbciEBKFSCgmbuORnszLv60m7tw+FweNsgangECAAEAAIAAYAAQAAgABAACAAEAAIAAYAAQAAgABAACAAEAAIAAYAAYEGz9Ic9XbzwWx2fBGDsYR89vz1GMY2ee57vXmKYhs93nvl/D2EaPuUQpuFTDmEaPuUQhvFTfl/Tg6R8DYbxU36Pw0Oj/D6Hh0X5vQ4PifL7HR4O5fc8PBTK73t4GJTf+/AQKL//YfyUI/BfIkkbxepxBf40AONnlV34CoSvQD79qV4BFwAXwKc/1SvgAuAC+PSnegVcAFwAn/5Ur4ALgAsAAvD1h+DXIBcAFwAEAAJg27bt5Xr2EATQ/gH8cj0LIfBD2AUQgguAr0UCwDUQAEIQAEIQAEIQAEIQAPeEgABcAyEIQAhCEABCEABCEAB+KAsA10AACEEACEEACEEA+KEsAFwDASAEASAEASAEASAEAXBLCAjANRCCAIQgBAEgBAEgBAHgh7IAcA0EgBAEgBAEgBAEgBAEwKchCADXYOchCIB0CNPr5Suvj8+7/bMJgOTwBUB6+H4DkB+/C0B2+AIgPXwBGL6HIADDFwCGLwAMXwAYfo5/BzB+FwDDFwCGLwAMXwAYvgAwfAFg+Dvnr0GN3wXA8AWA4QsAwxcAhi8ADF8AGP7O+WtQ43cBMHwBYPgCwPAFgOELAMMXAIYvAAx/v/w7gPG7ABi+ADB8AWD4fgP8mOOT8bP2jvwIxgUAAYAAQAB+CJP4AewC4AJ4BAjA1yCCX39cAFyAPdWMT38XAFYNwBVgtZ24ALgArgDFT38XABegUDk+/Ze7ACJghT34CoSvQK4A1R2M8h+e9viX+QokAuNPByAC488HIALjzwcgAuPPByAC488HIALjzwcgAuP/DfO/PLzTxZAMP3YBXAPjz18A18DwBSAEwxeAEAxfAEIwfAHc8lLEYPS5AL56WaJojz0VQPmlcjv/JRIBgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAWNY7VJ4oxECnz74AAAAASUVORK5CYII=" />
-  <title>動漫播放器 Kodi 模式 v10</title>
+  <title>動漫播放器 Kodi 模式 v11</title>
   <!-- hls.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <!-- OpenCC 繁轉簡 CDN（離線或載入失敗時會自動退回內建對照表） -->
@@ -2373,6 +2374,60 @@
       }
     }
 
+  
+    /* v11 m3u8 去廣告與音訊修復開關 */
+    .toggle-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .toggle-desc {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      line-height: 1.45;
+    }
+
+    .worker-adblock-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(70, 211, 105, 0.16);
+      color: var(--success);
+      border: 1px solid rgba(70, 211, 105, 0.4);
+    }
+
+    .worker-adblock-badge.warn {
+      background: rgba(245, 197, 24, 0.14);
+      color: var(--warning);
+      border-color: rgba(245, 197, 24, 0.4);
+    }
+
   </style>
 </head>
 <body>
@@ -2395,7 +2450,7 @@
   <header class="header">
     <div class="header-inner">
       <div class="brand" id="brandLogo" title="回到主頁">
-        KODI <span>動漫影視 v10</span>
+        KODI <span>動漫影視 v11</span>
       </div>
       <div class="header-right">
         <div class="search-wrap" id="searchWrap">
@@ -2514,6 +2569,7 @@
               <div class="shortcut-item"><span class="kbd">N</span> / <span class="kbd">P</span> 下一集 / 上一集</div>
               <div class="shortcut-item"><span class="kbd">[</span> / <span class="kbd">]</span> 減速 / 加速</div>
               <div class="shortcut-item"><span class="kbd">0</span> 從頭播放本集</div>
+              <div class="shortcut-item"><span class="kbd">R</span> 修復破音（原秒重載）</div>
             </div>
             <div style="margin-top: 8px; color: var(--info); font-size: 0.78rem;">
               📱 手機手勢：雙擊畫面左側／右側倒轉／快轉 10 秒；橫向滑動調整進度；長按不放暫時 2.0x 快進。
@@ -2546,6 +2602,7 @@
                   <button type="button" id="btnDescToggle" class="more-menu-item">📖 劇情簡介</button>
                   <button type="button" id="btnWatchLaterToggle" class="more-menu-item">🕒 稍後觀看</button>
                   <button type="button" id="btnWatchedDoneToggle" class="more-menu-item">✓ 標記已看</button>
+                  <button type="button" id="btnFixAudio" class="more-menu-item">🔊 修復破音（原秒重載）</button>
                   <button type="button" id="btnRestartEp" class="more-menu-item">⏮ 從頭播放本集</button>
                   <button type="button" id="btnSwitchSiteBar" class="more-menu-item">🔄 換站搜尋此片</button>
                   <button type="button" id="btnToggleShortcuts" class="more-menu-item desktop-only">⌨ 快捷鍵說明</button>
@@ -2741,6 +2798,15 @@
 
         <label class="field-label" for="proxySelect">CORS 代理前綴</label>
         <select id="proxySelect" class="modal-select"></select>
+
+        <label class="toggle-row" for="chkAdFilter">
+          <input id="chkAdFilter" type="checkbox" checked />
+          <div>
+            <div class="toggle-title">🛡 自動過濾 m3u8 插播廣告（防破音）</div>
+            <div class="toggle-desc">載入串流前自動剔除片源硬插播的廣告切片與規格斷點，從根源解決廣告後聲音破音問題（僅過濾清單文字，不消耗額外影片流量）。</div>
+            <div id="workerAdblockStatus" class="worker-adblock-badge warn">偵測代理能力中...</div>
+          </div>
+        </label>
       </div>
 
       <div class="modal-section">
@@ -3000,7 +3066,8 @@
       AUTH_KEY: 'kodi_player_auth_key_v1',
       SEARCH_HISTORY: 'kodi_player_search_history_v1',
       WATCH_LATER: 'kodi_player_watch_later_v1',
-      WATCHED_DONE: 'kodi_player_watched_done_v1'
+      WATCHED_DONE: 'kodi_player_watched_done_v1',
+      AD_FILTER: 'kodi_player_ad_filter_v1'
     };
 
     function readJson(key, fallback) {
@@ -3066,7 +3133,10 @@
       upNextDismissedForEp: -1,
       tabScrollMap: {},
       activeEpRangeIdx: 0,
-      heroData: null
+      heroData: null,
+      adFilterEnabled: localStorage.getItem(KEYS.AD_FILTER) !== '0',
+      workerSupportsM3u8Filter: false,
+      mediaRecoverCount: 0
     };
 
     const $ = (id) => document.getElementById(id);
@@ -3118,6 +3188,7 @@
       btnSkipOp: $('btnSkipOp'),
       btnSpeed: $('btnSpeed'),
       qualitySelect: $('qualitySelect'),
+      btnFixAudio: $('btnFixAudio'),
       btnRestartEp: $('btnRestartEp'),
       btnPiP: $('btnPiP'),
       btnFullscreen: $('btnFullscreen'),
@@ -3193,6 +3264,8 @@
       btnCloseSettings: $('btnCloseSettings'),
       apiSelect: $('apiSelect'),
       proxySelect: $('proxySelect'),
+      chkAdFilter: $('chkAdFilter'),
+      workerAdblockStatus: $('workerAdblockStatus'),
       fbUrlInput: $('fbUrlInput'),
       fbSyncIdInput: $('fbSyncIdInput'),
       btnFbSyncNow: $('btnFbSyncNow'),
@@ -3530,7 +3603,8 @@
         playbackRate: state.playbackRate,
         searchHistory: state.searchHistory,
         watchLaterList: state.watchLaterList,
-        watchedDoneMap: state.watchedDoneMap
+        watchedDoneMap: state.watchedDoneMap,
+        adFilterEnabled: state.adFilterEnabled
       };
     }
 
@@ -3599,6 +3673,10 @@
       if (remote.watchedDoneMap && typeof remote.watchedDoneMap === 'object') {
         state.watchedDoneMap = { ...remote.watchedDoneMap, ...state.watchedDoneMap };
         writeJson(KEYS.WATCHED_DONE, state.watchedDoneMap);
+      }
+      if (typeof remote.adFilterEnabled === 'boolean') {
+        state.adFilterEnabled = remote.adFilterEnabled;
+        localStorage.setItem(KEYS.AD_FILTER, remote.adFilterEnabled ? '1' : '0');
       }
     }
 
@@ -3869,6 +3947,337 @@
     function recordSourceHealth(sourceName, isHealthy) {
       if (!sourceName) return;
       state.sourceHealthMap[sourceName] = isHealthy ? 'ok' : 'bad';
+    }
+
+
+    /* =========================================================================
+       m3u8 插播廣告自動過濾引擎（Worker 優先 + 瀏覽器前端備援）& 破音即時修復
+       ========================================================================= */
+    const AD_PATH_PATTERN = /(?:^|\/)(?:ad|ads|adjump|advert|advertisement|guanggao|promo|gg)(?:\/|\d*\.|_|-|$)/i;
+
+    function resolveM3u8Uri(rawUri, baseUrl) {
+      try {
+        return new URL(rawUri, baseUrl).toString();
+      } catch {
+        return rawUri;
+      }
+    }
+
+    function rewriteM3u8TagUri(line, baseUrl) {
+      return line.replace(/URI="([^"]+)"/i, (m, u) => `URI="${resolveM3u8Uri(u, baseUrl)}"`);
+    }
+
+    function getUrlDirPrefix(absUrl) {
+      try {
+        const u = new URL(absUrl);
+        const dir = u.pathname.replace(/\/[^/]*$/, '/');
+        return `${u.origin}${dir}`;
+      } catch {
+        return '';
+      }
+    }
+
+    function cleanM3u8Content(text, baseUrl) {
+      if (!text || !text.includes('#EXTM3U')) {
+        return { text, removedSegments: 0, removedSeconds: 0 };
+      }
+      // Master Playlist 不做切片過濾，只把相對網址轉成絕對網址
+      if (text.includes('#EXT-X-STREAM-INF')) {
+        const out = text.split(/\r?\n/).map(raw => {
+          const line = raw.trim();
+          if (!line) return '';
+          if (line.startsWith('#')) {
+            return /URI="/i.test(line) ? rewriteM3u8TagUri(line, baseUrl) : line;
+          }
+          return resolveM3u8Uri(line, baseUrl);
+        }).filter(Boolean).join('\n');
+        return { text: out, removedSegments: 0, removedSeconds: 0 };
+      }
+
+      const lines = text.split(/\r?\n/);
+      const headerLines = [];
+      let hasEndList = false;
+      let startedSegments = false;
+      let activeKey = null;
+      let activeMap = null;
+      let pendingExtinf = null;
+      let pendingDur = 0;
+      let pendingExtraTags = [];
+
+      const blocks = [];
+      let currentBlock = { segments: [] };
+
+      const pushBlockIfNonEmpty = () => {
+        if (currentBlock.segments.length > 0) {
+          blocks.push(currentBlock);
+          currentBlock = { segments: [] };
+        }
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+
+        if (line === '#EXT-X-ENDLIST') {
+          hasEndList = true;
+          continue;
+        }
+        if (line.startsWith('#EXT-X-KEY:')) {
+          activeKey = rewriteM3u8TagUri(line, baseUrl);
+          continue;
+        }
+        if (line.startsWith('#EXT-X-MAP:')) {
+          activeMap = rewriteM3u8TagUri(line, baseUrl);
+          continue;
+        }
+        if (line === '#EXT-X-DISCONTINUITY') {
+          startedSegments = true;
+          pushBlockIfNonEmpty();
+          continue;
+        }
+        if (line.startsWith('#EXTINF:')) {
+          startedSegments = true;
+          pendingExtinf = line;
+          const m = line.match(/^#EXTINF:([\d.]+)/);
+          pendingDur = m ? parseFloat(m[1]) || 0 : 0;
+          continue;
+        }
+        if (line.startsWith('#')) {
+          if (!startedSegments) {
+            if (!line.startsWith('#EXT-X-DISCONTINUITY-SEQUENCE')) {
+              headerLines.push(line);
+            }
+          } else {
+            pendingExtraTags.push(line);
+          }
+          continue;
+        }
+
+        // Segment URL line
+        if (pendingExtinf !== null) {
+          const absUrl = resolveM3u8Uri(line, baseUrl);
+          const dir = getUrlDirPrefix(absUrl);
+          const isAdUrl = AD_PATH_PATTERN.test(absUrl);
+          currentBlock.segments.push({
+            extinf: pendingExtinf,
+            duration: pendingDur,
+            extraTags: pendingExtraTags,
+            keyLine: activeKey,
+            mapLine: activeMap,
+            url: absUrl,
+            dir,
+            isAdUrl
+          });
+          pendingExtinf = null;
+          pendingDur = 0;
+          pendingExtraTags = [];
+        }
+      }
+      pushBlockIfNonEmpty();
+
+      if (blocks.length === 0) {
+        return { text, removedSegments: 0, removedSeconds: 0 };
+      }
+
+      // 統計每個區塊的總長度與主要目錄
+      let playlistDuration = 0;
+      let mainBlock = blocks[0];
+      blocks.forEach((b, idx) => {
+        b.originalIndex = idx;
+        b.totalDuration = b.segments.reduce((acc, s) => acc + s.duration, 0);
+        b.segCount = b.segments.length;
+        const dirCounts = {};
+        b.segments.forEach(s => { dirCounts[s.dir] = (dirCounts[s.dir] || 0) + 1; });
+        b.dominantDir = Object.entries(dirCounts).sort((a, c) => c[1] - a[1])[0]?.[0] || '';
+        b.hasAdUrl = b.segments.some(s => s.isAdUrl);
+        b.isAd = false;
+        playlistDuration += b.totalDuration;
+        if (b.totalDuration > mainBlock.totalDuration) mainBlock = b;
+      });
+
+      const mainDir = mainBlock.dominantDir;
+      let removedSegments = 0;
+      let removedSeconds = 0;
+
+      // 多區塊（含 #EXT-X-DISCONTINUITY）廣告判定
+      if (blocks.length >= 2 && playlistDuration >= 120) {
+        let candidateRemovedDur = 0;
+        blocks.forEach((b, i) => {
+          if (b === mainBlock) return;
+          const isDiffDir = Boolean(b.dominantDir && mainDir && b.dominantDir !== mainDir);
+          const isSandwiched = i > 0 && i < blocks.length - 1;
+          const isPreRoll = i === 0;
+
+          const mark =
+            (b.hasAdUrl && b.totalDuration <= 90) ||
+            (isDiffDir && b.totalDuration <= 60) ||
+            (isSandwiched && b.totalDuration <= 45 && b.segCount <= 15) ||
+            (isPreRoll && b.totalDuration <= 35 && b.segCount <= 12 && blocks[1] && blocks[1].totalDuration >= 90);
+
+          if (mark) {
+            b.isAd = true;
+            candidateRemovedDur += b.totalDuration;
+          }
+        });
+
+        // 安全防護：避免誤刪超過整集 30% 的長度
+        if (candidateRemovedDur > playlistDuration * 0.3) {
+          blocks.forEach(b => {
+            b.isAd = Boolean(b !== mainBlock && b.hasAdUrl && b.totalDuration <= 90);
+          });
+        }
+      }
+
+      // 若沒有 DISCONTINUITY（僅 1 區塊），檢查是否有異常目錄或明顯廣告網址的短聚類
+      if (blocks.length === 1 && playlistDuration >= 180) {
+        const segs = blocks[0].segments;
+        const mainCount = segs.filter(s => s.dir === mainDir).length;
+        if (mainCount / segs.length >= 0.85) {
+          const kept = [];
+          segs.forEach(s => {
+            if (s.isAdUrl || (s.dir && s.dir !== mainDir)) {
+              removedSegments++;
+              removedSeconds += s.duration;
+            } else {
+              kept.push(s);
+            }
+          });
+          if (kept.length > 0 && removedSeconds <= playlistDuration * 0.25) {
+            blocks[0].segments = kept;
+          } else {
+            removedSegments = 0;
+            removedSeconds = 0;
+          }
+        }
+      }
+
+      // 重組乾淨的 m3u8 清單
+      const outLines = [...headerLines];
+      let lastKey = null;
+      let lastMap = null;
+      let prevKeptOrigIdx = -1;
+
+      blocks.forEach(b => {
+        if (b.isAd) {
+          removedSegments += b.segCount;
+          removedSeconds += b.totalDuration;
+          return;
+        }
+        const segsToEmit = b.segments.filter(s => {
+          if (s.isAdUrl && b.segments.length > 1) {
+            removedSegments++;
+            removedSeconds += s.duration;
+            return false;
+          }
+          return true;
+        });
+        if (segsToEmit.length === 0) return;
+
+        // 僅在兩個相鄰非廣告區塊原本就有 DISCONTINUITY 時保留；若是中間剛移除了廣告區塊則直接無縫銜接
+        if (prevKeptOrigIdx !== -1 && b.originalIndex === prevKeptOrigIdx + 1) {
+          outLines.push('#EXT-X-DISCONTINUITY');
+        }
+        prevKeptOrigIdx = b.originalIndex;
+
+        segsToEmit.forEach(s => {
+          if (s.keyLine !== lastKey) {
+            outLines.push(s.keyLine || '#EXT-X-KEY:METHOD=NONE');
+            lastKey = s.keyLine;
+          }
+          if (s.mapLine && s.mapLine !== lastMap) {
+            outLines.push(s.mapLine);
+            lastMap = s.mapLine;
+          }
+          if (s.extraTags.length) outLines.push(...s.extraTags);
+          outLines.push(s.extinf);
+          outLines.push(s.url);
+        });
+      });
+
+      if (hasEndList) outLines.push('#EXT-X-ENDLIST');
+      return {
+        text: outLines.join('\n'),
+        removedSegments,
+        removedSeconds: Math.round(removedSeconds)
+      };
+    }
+
+    function createAdFilterPlaylistLoader() {
+      const BaseLoader = Hls.DefaultConfig.loader;
+      return class AdFilterPlaylistLoader extends BaseLoader {
+        load(context, config, callbacks) {
+          const isPlaylist = context && (
+            context.type === 'manifest' ||
+            context.type === 'level' ||
+            /\.m3u8(\?|$)/i.test(context.url || '')
+          );
+          if (!isPlaylist || !state.adFilterEnabled) {
+            return super.load(context, config, callbacks);
+          }
+          const origOnSuccess = callbacks.onSuccess;
+          callbacks.onSuccess = (response, stats, ctx, networkDetails) => {
+            try {
+              if (response && typeof response.data === 'string' && response.data.includes('#EXTM3U')) {
+                const base = response.url || ctx.url;
+                const cleaned = cleanM3u8Content(response.data, base);
+                response.data = cleaned.text;
+                if (cleaned.removedSegments > 0) {
+                  showToast(`🛡 已自動過濾插播廣告（剔除 ${cleaned.removedSegments} 段 / 約 ${cleaned.removedSeconds} 秒）`, 3200);
+                }
+              }
+            } catch (e) {
+              console.warn('前端 m3u8 過濾略過:', e);
+            }
+            origOnSuccess(response, stats, ctx, networkDetails);
+          };
+          return super.load(context, config, callbacks);
+        }
+      };
+    }
+
+    function buildM3u8StreamUrl(rawUrl) {
+      if (
+        state.adFilterEnabled &&
+        state.workerSupportsM3u8Filter &&
+        isWorkerProxy(state.proxy) &&
+        state.authKey
+      ) {
+        const origin = getWorkerOrigin();
+        if (origin) {
+          return `${origin}/?m3u8=1&key=${encodeURIComponent(state.authKey)}&url=${encodeURIComponent(rawUrl)}`;
+        }
+      }
+      return rawUrl;
+    }
+
+    function updateWorkerAdblockBadge() {
+      if (!dom.workerAdblockStatus) return;
+      if (!state.adFilterEnabled) {
+        dom.workerAdblockStatus.className = 'worker-adblock-badge warn';
+        dom.workerAdblockStatus.textContent = '已關閉去廣告過濾';
+        return;
+      }
+      if (state.workerSupportsM3u8Filter && isWorkerProxy(state.proxy)) {
+        dom.workerAdblockStatus.className = 'worker-adblock-badge';
+        dom.workerAdblockStatus.textContent = '✔ Cloudflare Worker 端去廣告已啟用（電腦＋iPhone 全支援）';
+      } else {
+        dom.workerAdblockStatus.className = 'worker-adblock-badge warn';
+        dom.workerAdblockStatus.textContent = '⚡ 前端去廣告運作中（更新 Worker 程式碼後 iPhone 也可支援）';
+      }
+    }
+
+    function fixAudioAtCurrentTime() {
+      if (!state.currentVod || state.activeEpIndex < 0) {
+        showToast('目前沒有正在播放的影片');
+        return;
+      }
+      const curTime = dom.video.currentTime || 0;
+      saveCurrentPlaybackTime(true, curTime);
+      showToast(`🔊 正在重置音訊解碼器並從 ${formatTime(curTime)} 續播...`, 2200);
+      playEpisode(state.activeSourceIndex, state.activeEpIndex, {
+        ignoreAutoSkip: true,
+        forceExactSec: curTime
+      });
     }
 
     function destroyHls(preserveVideoSrc = false) {
@@ -4143,7 +4552,8 @@
     }
 
     function playEpisode(sourceIndex, epIndex, options = {}) {
-      const { fromStart = false, ignoreAutoSkip = false, isAutoFallback = false } = options;
+      const { fromStart = false, ignoreAutoSkip = false, isAutoFallback = false, forceExactSec = null, bypassWorkerM3u8 = false } = options;
+      state.mediaRecoverCount = 0;
       state.upNextDismissedForEp = -1;
       hideUpNextCard();
       if (!isAutoFallback) {
@@ -4168,7 +4578,10 @@
 
       let startSec = 0;
       let startReason = '';
-      if (savedSec >= 5) {
+      if (typeof forceExactSec === 'number' && isFinite(forceExactSec) && forceExactSec >= 0) {
+        startSec = forceExactSec;
+        startReason = 'fixaudio';
+      } else if (savedSec >= 5) {
         startSec = savedSec;
         startReason = 'resume';
       } else if (opSkipSec > 0) {
@@ -4222,7 +4635,9 @@
         }
         showPlayerOverlay('none');
         updateMediaSession(state.currentVod, ep.name, source.name);
-        if (startReason === 'resume') {
+        if (startReason === 'fixaudio') {
+          showToast(`🔊 音訊解碼器已重置（${formatTime(startSec)}）`, 2200);
+        } else if (startReason === 'resume') {
           showToast(`▶ 已從 ${formatTime(startSec)} 續播`, 2600);
         } else if (startReason === 'opskip') {
           showToast(`⏭ 已自動跳過片頭 (${formatTime(startSec)})`, 2600);
@@ -4237,8 +4652,11 @@
       const canNativeHls = Boolean(dom.video.canPlayType('application/vnd.apple.mpegurl'));
 
       if (isM3u8) {
+        const useWorkerM3u8 = !bypassWorkerM3u8 && state.adFilterEnabled && state.workerSupportsM3u8Filter && isWorkerProxy(state.proxy) && Boolean(state.authKey);
+        const streamUrl = useWorkerM3u8 ? buildM3u8StreamUrl(url) : url;
+
         if (isIOS && canNativeHls) {
-          dom.video.src = url;
+          dom.video.src = streamUrl;
           dom.video.onloadedmetadata = () => {
             startPlaybackWithSeek(true);
             if (wasIOSNativeFs && !dom.video.webkitDisplayingFullscreen && typeof dom.video.webkitEnterFullscreen === 'function') {
@@ -4246,22 +4664,45 @@
             }
           };
           dom.video.onerror = () => {
+            if (useWorkerM3u8) {
+              // Worker m3u8 異常時自動退回直連，確保不中斷播放
+              playEpisode(sourceIndex, epIndex, { ...options, bypassWorkerM3u8: true });
+              return;
+            }
             destroyHls();
             tryAutoFallbackSource('瀏覽器原生 HLS 無法播放此 m3u8 串流。');
           };
         } else if (window.Hls && Hls.isSupported()) {
-          const hls = new Hls({
+          const hlsConfig = {
             enableWorker: true,
             lowLatencyMode: false,
             startPosition: startSec > 0 ? startSec : -1,
             manifestLoadingTimeOut: 15000,
             levelLoadingTimeOut: 15000,
             fragLoadingTimeOut: 20000
-          });
+          };
+          // 若未走 Worker 端過濾但使用者有開啟去廣告，自動掛載前端 m3u8 過濾器
+          if (!useWorkerM3u8 && state.adFilterEnabled) {
+            hlsConfig.pLoader = createAdFilterPlaylistLoader();
+          }
+
+          const hls = new Hls(hlsConfig);
           state.hlsInstance = hls;
 
-          hls.loadSource(url);
+          hls.loadSource(streamUrl);
           hls.attachMedia(dom.video);
+
+          let workerAdToastShown = false;
+          hls.on(Hls.Events.LEVEL_LOADED, (event, data) => {
+            if (useWorkerM3u8 && !workerAdToastShown && data && data.networkDetails && typeof data.networkDetails.getResponseHeader === 'function') {
+              const rmSegs = parseInt(data.networkDetails.getResponseHeader('X-Ad-Removed-Segments') || '0', 10);
+              const rmSecs = parseInt(data.networkDetails.getResponseHeader('X-Ad-Removed-Seconds') || '0', 10);
+              if (rmSegs > 0) {
+                workerAdToastShown = true;
+                showToast(`🛡 已自動過濾插播廣告（剔除 ${rmSegs} 段 / 約 ${rmSecs} 秒）`, 3200);
+              }
+            }
+          });
 
           hls.on(Hls.Events.MANIFEST_PARSED, () => {
             recordSourceHealth(source.name, true);
@@ -4272,6 +4713,23 @@
 
           hls.on(Hls.Events.ERROR, (event, data) => {
             if (!data.fatal) return;
+
+            // 媒體/音訊解碼異常（例如特殊廣告規格跳變）優先自動嘗試修復一次
+            if (data.type === Hls.ErrorTypes.MEDIA_ERROR && state.mediaRecoverCount < 1) {
+              state.mediaRecoverCount++;
+              showToast('🔊 偵測到解碼異常，自動修復音訊中...', 2000);
+              try {
+                hls.recoverMediaError();
+                return;
+              } catch {}
+            }
+
+            // 若是 Worker m3u8 過濾連線問題，自動改走前端直連過濾重試
+            if (useWorkerM3u8 && data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+              playEpisode(sourceIndex, epIndex, { ...options, bypassWorkerM3u8: true });
+              return;
+            }
+
             let reason = `錯誤類型：${data.type} / ${data.details}`;
             if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
               reason = `串流網路連線失敗（${data.details}），可能是該線路已失效或有跨網域（CORS）限制。`;
@@ -4282,9 +4740,13 @@
             tryAutoFallbackSource(reason);
           });
         } else if (dom.video.canPlayType('application/vnd.apple.mpegurl')) {
-          dom.video.src = url;
+          dom.video.src = streamUrl;
           dom.video.onloadedmetadata = () => startPlaybackWithSeek(true);
           dom.video.onerror = () => {
+            if (useWorkerM3u8) {
+              playEpisode(sourceIndex, epIndex, { ...options, bypassWorkerM3u8: true });
+              return;
+            }
             destroyHls();
             tryAutoFallbackSource('瀏覽器原生 HLS 無法播放此 m3u8 串流。');
           };
@@ -5815,6 +6277,9 @@
         dom.video.currentTime = 0;
         saveCurrentPlaybackTime(true, 0);
         showToast('⏮ 從頭播放 (00:00)');
+      } else if (lower === 'r') {
+        e.preventDefault();
+        fixAudioAtCurrentTime();
       }
     }
 
@@ -5854,6 +6319,7 @@
       dom.proxySelect.onchange = (e) => {
         state.proxy = e.target.value;
         localStorage.setItem(KEYS.PROXY, state.proxy);
+        updateWorkerAdblockBadge();
         state.categoriesLoaded = false;
         state.homeCache.key = '';
         if (state.activeTab === 'search' && state.searchKeyword) {
@@ -6032,7 +6498,12 @@
         const nextRate = SPEED_STEPS[(idx + 1) % SPEED_STEPS.length];
         applyPlaybackRate(nextRate, true);
       };
+      dom.btnFixAudio.onclick = () => {
+        dom.moreActionsMenu.classList.add('hidden');
+        fixAudioAtCurrentTime();
+      };
       dom.btnRestartEp.onclick = () => {
+        dom.moreActionsMenu.classList.add('hidden');
         if (state.activeEpIndex >= 0) {
           playEpisode(state.activeSourceIndex, state.activeEpIndex, { fromStart: true, ignoreAutoSkip: true });
           showToast('⏮ 已從 00:00 重新播放');
@@ -6135,8 +6606,20 @@
       dom.btnOpenSettings.onclick = () => {
         dom.fbUrlInput.value = state.fbConfig.url || '';
         dom.fbSyncIdInput.value = state.fbConfig.syncId || '';
+        dom.chkAdFilter.checked = state.adFilterEnabled;
+        updateWorkerAdblockBadge();
         dom.syncStatusMsg.textContent = '';
         dom.settingsModal.classList.remove('hidden');
+      };
+      dom.chkAdFilter.onchange = (e) => {
+        state.adFilterEnabled = Boolean(e.target.checked);
+        localStorage.setItem(KEYS.AD_FILTER, state.adFilterEnabled ? '1' : '0');
+        scheduleCloudPush();
+        updateWorkerAdblockBadge();
+        showToast(state.adFilterEnabled ? '🛡 已開啟 m3u8 自動去廣告' : '已關閉 m3u8 去廣告過濾');
+        if (state.currentVod && state.activeEpIndex >= 0) {
+          fixAudioAtCurrentTime();
+        }
       };
       dom.btnCloseSettings.onclick = () => dom.settingsModal.classList.add('hidden');
       dom.settingsModal.onclick = (e) => {
@@ -6235,6 +6718,13 @@
       const res = await fetch(`${origin}/?auth=1&key=${encodeURIComponent(key)}`);
       if (res.status === 401) return false;
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      try {
+        const data = await res.json();
+        state.workerSupportsM3u8Filter = Boolean(data && data.m3u8Filter);
+      } catch {
+        state.workerSupportsM3u8Filter = false;
+      }
+      updateWorkerAdblockBadge();
       return true;
     }
 
